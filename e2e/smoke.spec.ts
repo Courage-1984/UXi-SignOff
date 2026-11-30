@@ -47,7 +47,7 @@ test('headshot alt appears in raw html copy flow', async ({ page, context }) => 
 test('custom gif banner in compiled output', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await page.goto('/')
-  await page.getByText('Logo + promo stack', { exact: true }).click()
+  await page.getByText('Logo + Promo Stack', { exact: true }).click()
   const bannerPanel = page.locator('details', {
     has: page.locator('summary', { hasText: 'Campaign banner', exact: true }),
   })
