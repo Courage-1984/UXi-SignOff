@@ -4,6 +4,7 @@ import {
   getPreviewPreset,
   type PreviewRenderingPreset,
 } from '../../lib/previewRenderingPresets'
+import { Tooltip } from '../ui/Tooltip'
 
 interface PreviewPanelProps {
   html: string
@@ -37,7 +38,11 @@ export function PreviewPanel({
         />
         <ToggleGroup
           label="Rendering"
-          options={PREVIEW_RENDERING_PRESETS.map((p) => ({ id: p.id, label: p.shortLabel }))}
+          options={PREVIEW_RENDERING_PRESETS.map((p) => ({
+            id: p.id,
+            label: p.shortLabel,
+            tooltip: p.description,
+          }))}
           value={renderingPreset}
           onChange={(v) => onRenderingPresetChange(v as PreviewRenderingPreset)}
         />
@@ -82,26 +87,33 @@ function ToggleGroup({
   onChange,
 }: {
   label: string
-  options: { id: string; label: string }[]
+  options: { id: string; label: string; tooltip?: string }[]
   value: string
   onChange: (id: string) => void
 }) {
   return (
     <InlineFieldset legend={label}>
-      {options.map((o) => (
-        <button
-          key={o.id}
-          type="button"
-          onClick={() => onChange(o.id)}
-          className={`rounded-md px-2 py-1 text-[11px] font-medium ${
-            value === o.id
-              ? 'bg-indigo-600 text-white'
-              : 'bg-ctp-base text-ctp-text ring-1 ring-ctp-surface1'
-          }`}
-        >
-          {o.label}
-        </button>
-      ))}
+      {options.map((o) => {
+        const btn = (
+          <button
+            type="button"
+            onClick={() => onChange(o.id)}
+            aria-label={o.tooltip ?? o.label}
+            className={`rounded-md px-2 py-1 text-[11px] font-medium ${
+              value === o.id
+                ? 'bg-indigo-600 text-white'
+                : 'bg-ctp-base text-ctp-text ring-1 ring-ctp-surface1'
+            }`}
+          >
+            {o.label}
+          </button>
+        )
+        return (
+          <span key={o.id} className="inline-flex">
+            {o.tooltip ? <Tooltip content={o.tooltip}>{btn}</Tooltip> : btn}
+          </span>
+        )
+      })}
     </InlineFieldset>
   )
 }

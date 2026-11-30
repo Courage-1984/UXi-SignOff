@@ -198,5 +198,6 @@ export function defaultSocialPresentationForPreset(preset: TemplatePreset) {
 }
 
 export function defaultCtaLayoutForPreset(preset: TemplatePreset): CtaLayout {
-  return { ...DEFAULT_CTA_LAYOUT, ...preset.cta }
+  const { enableSecondButton: _enableSecondButton, ...layout } = preset.cta ?? {}
+  return { ...DEFAULT_CTA_LAYOUT, ...layout }
 }

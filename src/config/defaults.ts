@@ -1,11 +1,71 @@
 import type { BrandConfig } from '../types/brand'
 import type { BlockConfig, SignatureFormState, TemplateId } from '../types/signature'
 import { applyStructuralPreset } from './applyTemplatePreset'
+import { getBrandById } from './brands'
 import { NO_BANNER_ID, DEFAULT_TEMPLATE } from './constants'
 import { getTemplatePreset } from './templatePresets'
 
 export { NO_BANNER_ID, CUSTOM_BANNER_ID } from './constants'
-export { applyTemplateToState } from './applyTemplatePreset'
+
+/** Re-applies full template defaults while keeping user identity, copy, and asset overrides. */
+export function applyTemplateToState(state: SignatureFormState, templateId: TemplateId): SignatureFormState {
+  const brand = getBrandById(state.brandId)
+  if (!brand) return { ...state, templateId }
+
+  const defaults = createDefaultState(brand, templateId)
+  const logoConfig = brand.logos.find((l) => l.id === state.logoId) ?? brand.logos[0]
+  const preset = getTemplatePreset(templateId)
+
+  return {
+    ...defaults,
+    identity: state.identity,
+    customFields: state.customFields,
+    paletteOverride: state.paletteOverride,
+    logoId: state.logoId,
+    logoRender: {
+      ...defaults.logoRender,
+      maxWidthPx: preset.logoRender?.maxWidthPx ?? logoConfig?.width ?? defaults.logoRender.maxWidthPx,
+      altOverride: state.logoRender.altOverride,
+      customImageUrl: state.logoRender.customImageUrl,
+    },
+    headshot: {
+      ...defaults.headshot,
+      url: state.headshot.url,
+      alt: state.headshot.alt,
+    },
+    cta: {
+      buttons: defaults.cta.buttons.map((defBtn, i) => {
+        const prev = state.cta.buttons[i]
+        if (!prev) return defBtn
+        return { enabled: defBtn.enabled, label: prev.label, url: prev.url }
+      }),
+      layout: defaults.cta.layout,
+    },
+    social: {
+      ...defaults.social,
+      linkedin: state.social.linkedin,
+      facebook: state.social.facebook,
+      instagram: state.social.instagram,
+      whatsapp: state.social.whatsapp,
+      x: state.social.x,
+      youtube: state.social.youtube,
+      tiktok: state.social.tiktok,
+      websiteGlobe: state.social.websiteGlobe,
+    },
+    legal: {
+      ...defaults.legal,
+      text: state.legal.text,
+      unlockedOverride: state.legal.unlockedOverride,
+    },
+    banner: {
+      ...defaults.banner,
+      appendUtm: state.banner.appendUtm,
+      imageAlt: state.banner.imageAlt,
+      customImageUrl: state.banner.customImageUrl,
+      customWidthPx: state.banner.customWidthPx,
+    },
+  }
+}
 
 export const DEFAULT_BLOCKS: BlockConfig[] = [
   { id: 'identity', enabled: true },

@@ -42,22 +42,31 @@ export function applyStructuralPreset(
   const headshotEnabled = preset.headshot?.enabled ?? false
   const headshotSize = preset.headshot?.sizePx ?? state.headshot.sizePx
 
+  const brandSecondCta = Boolean(brand.defaults.ctas[1])
   const buttons = state.cta.buttons.map((btn, i) => {
-    if (i === 1 && preset.cta?.enableSecondButton === false) return { ...btn, enabled: false }
-    if (i === 1 && preset.cta?.enableSecondButton === true) return { ...btn, enabled: true }
-    return btn
+    if (i !== 1) return btn
+    const enabled =
+      preset.cta?.enableSecondButton !== undefined ? preset.cta.enableSecondButton : brandSecondCta
+    return { ...btn, enabled }
   })
 
-  const legal = { ...state.legal }
-  if (preset.legal?.fontSizePx !== undefined) legal.fontSizePx = preset.legal.fontSizePx
-  if (preset.legal?.showDivider !== undefined) legal.showDivider = preset.legal.showDivider
+  const legal = {
+    ...state.legal,
+    fontSizePx: preset.legal?.fontSizePx ?? 10,
+    showDivider: preset.legal?.showDivider ?? false,
+  }
 
   const logoConfig = brand.logos.find((l) => l.id === state.logoId) ?? brand.logos[0]
+  const templateLogoDefaults = {
+    maxWidthPx: logoConfig?.width ?? 140,
+    maxHeightPx: 80,
+    backingMode: 'brand-default' as const,
+  }
   const logoRender = {
     ...state.logoRender,
-    maxWidthPx: preset.logoRender?.maxWidthPx ?? logoConfig?.width ?? state.logoRender.maxWidthPx,
-    ...(preset.logoRender?.maxHeightPx !== undefined ? { maxHeightPx: preset.logoRender.maxHeightPx } : {}),
-    ...(preset.logoRender?.backingMode !== undefined ? { backingMode: preset.logoRender.backingMode } : {}),
+    maxWidthPx: preset.logoRender?.maxWidthPx ?? templateLogoDefaults.maxWidthPx,
+    maxHeightPx: preset.logoRender?.maxHeightPx ?? templateLogoDefaults.maxHeightPx,
+    backingMode: preset.logoRender?.backingMode ?? templateLogoDefaults.backingMode,
   }
 
   return {
@@ -74,7 +83,9 @@ export function applyStructuralPreset(
     banner,
     social: {
       ...state.social,
-      ...socialPresentation,
+      displayMode: socialPresentation.displayMode,
+      iconVariant: socialPresentation.iconVariant,
+      separator: socialPresentation.separator,
       layout: { ...socialPresentation.layout },
     },
     cta: {
@@ -84,10 +95,4 @@ export function applyStructuralPreset(
     legal,
     logoRender,
   }
-}
-
-export function applyTemplateToState(state: SignatureFormState, templateId: TemplateId): SignatureFormState {
-  const brand = getBrandById(state.brandId)
-  if (!brand) return { ...state, templateId }
-  return applyStructuralPreset(state, brand, templateId)
 }

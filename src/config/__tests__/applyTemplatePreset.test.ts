@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { brands } from '../brands'
-import { applyTemplateToState } from '../applyTemplatePreset'
+import { applyTemplateToState } from '../defaults'
 import { createDefaultState, NO_BANNER_ID } from '../defaults'
 
 describe('applyTemplateToState', () => {
@@ -49,5 +49,28 @@ describe('applyTemplateToState', () => {
     expect(state.blocks.find((b) => b.id === 'banner')?.enabled).toBe(true)
     expect(state.banner.bannerId).toBe(brand.banners[0]!.id)
     expect(state.banner.url).toBe(brand.banners[0]!.defaultUrl)
+  })
+
+  it('partner-showcase to classic-split resets social and logo layout defaults', () => {
+    const brand = brands.find((b) => b.id === 'uxi-creative')!
+    let state = createDefaultState(brand, 'partner-showcase')
+    state = applyTemplateToState(state, 'classic-split')
+    expect(state.social.iconVariant).toBe('brand')
+    expect(state.logoRender.maxWidthPx).toBe(brand.logos[0]!.width)
+    expect(state.blocks.find((b) => b.id === 'cta')?.enabled).toBe(true)
+    expect(state.spacing.divider.visible).toBe(true)
+  })
+
+  it('matches createDefaultState structural fields for each template switch', () => {
+    const brand = brands.find((b) => b.id === 'uxi-creative')!
+    const from = createDefaultState(brand, 'modern-minimal')
+    from.identity.fullName = 'Casey User'
+    const applied = applyTemplateToState(from, 'executive-card')
+    const expected = createDefaultState(brand, 'executive-card')
+    expect(applied.layout).toEqual(expected.layout)
+    expect(applied.spacing).toEqual(expected.spacing)
+    expect(applied.blocks).toEqual(expected.blocks)
+    expect(applied.headshot).toEqual({ ...expected.headshot, url: from.headshot.url, alt: from.headshot.alt })
+    expect(applied.identity.fullName).toBe('Casey User')
   })
 })
