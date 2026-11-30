@@ -116,14 +116,14 @@ export function createDefaultState(brand: BrandConfig, templateId: TemplateId = 
       ? { enabled: true, url: brand.defaults.headshot.url, sizePx: 72, alt: brand.defaults.headshot.alt }
       : { enabled: false, url: '', sizePx: 72, alt: '' },
     identity: {
-      fullName: '',
-      jobTitle: '',
+      fullName: 'Your name',
+      jobTitle: 'Job title',
       department: brand.name,
-      mobile: '',
-      email: '',
+      mobile: '+1 555 0100',
+      email: 'email@example.com',
       website: brand.defaults.website,
-      address: brand.defaults.address,
-      tagline: brand.defaults.tagline,
+      address: brand.defaults.address || '123 Example Street',
+      tagline: brand.defaults.tagline || 'A short tagline.',
     },
     customFields: [],
     cta: {
