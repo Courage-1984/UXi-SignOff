@@ -1,4 +1,3 @@
-import { getBrandById } from './brands'
 import { NO_BANNER_ID } from './constants'
 import type { BrandConfig } from '../types/brand'
 import type { SignatureFormState, TemplateId } from '../types/signature'

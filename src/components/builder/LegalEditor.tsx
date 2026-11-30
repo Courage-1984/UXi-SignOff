@@ -1,5 +1,6 @@
 import type { BrandConfig } from '../../types/brand'
 import type { SignatureFormState } from '../../types/signature'
+import { isBlockEnabled, withBlockEnabled } from '../../lib/blocks'
 import { BuilderSection } from './BuilderSection'
 
 const inputClass =
@@ -19,6 +20,14 @@ export function LegalEditor({ brand, state, onChange }: Props) {
   return (
     <BuilderSection sectionId="legal" title="Legal disclaimer">
       <div className="space-y-2">
+        <label className="flex items-center gap-2 text-sm text-ctp-text">
+          <input
+            type="checkbox"
+            checked={isBlockEnabled(state.blocks, 'legal')}
+            onChange={(e) => onChange({ ...state, blocks: withBlockEnabled(state.blocks, 'legal', e.target.checked) })}
+          />
+          Show in signature
+        </label>
         {brand.legalDisclaimer.locked && (
           <p className="text-xs text-ctp-yellow">Brand standard legal text. Unlock to edit locally.</p>
         )}

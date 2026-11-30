@@ -45,19 +45,21 @@ export const PREVIEW_RENDERING_PRESETS: PreviewPresetDefinition[] = [
   {
     id: 'partialInvert',
     shortLabel: 'Partial',
-    description: 'Approx. partial inversion — light backgrounds darkened (Outlook web, Gmail Android).',
+    description:
+      'Backgrounds & text flip, images untouched — how Outlook.com and Gmail Android selectively invert.',
     surroundClass: 'border-gray-700 bg-[#1a1a1a]',
     messageShellClass: 'bg-[#2d2d2d] shadow-sm',
     headerRowClass: 'border-gray-600 text-gray-400',
     headerLabelClass: 'text-gray-300',
     bodyTextClass: 'text-gray-200',
     signatureWrapperClass: 'preview-partial-invert',
-    signatureInlineStyle: { filter: 'brightness(0.85) contrast(1.05)' },
+    signatureInlineStyle: { filter: 'invert(1) hue-rotate(180deg)' },
   },
   {
     id: 'fullInvert',
     shortLabel: 'Full',
-    description: 'Approx. full color inversion (e.g. Gmail iOS, Outlook for Windows).',
+    description:
+      'Everything inverts, including images — why logos can look broken in Gmail iOS and classic Outlook for Windows.',
     surroundClass: 'border-gray-700 bg-[#1a1a1a]',
     messageShellClass: 'bg-[#121212] shadow-sm',
     headerRowClass: 'border-gray-600 text-gray-400',

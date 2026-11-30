@@ -112,7 +112,9 @@ export function createDefaultState(brand: BrandConfig, templateId: TemplateId = 
       altOverride: '',
       customImageUrl: '',
     },
-    headshot: { enabled: false, url: '', sizePx: 72, alt: '' },
+    headshot: brand.defaults.headshot
+      ? { enabled: true, url: brand.defaults.headshot.url, sizePx: 72, alt: brand.defaults.headshot.alt }
+      : { enabled: false, url: '', sizePx: 72, alt: '' },
     identity: {
       fullName: '',
       jobTitle: '',

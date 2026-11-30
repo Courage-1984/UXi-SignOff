@@ -16,7 +16,6 @@ import {
 import { encodeShareHash, toShareableSlice } from './lib/shareState'
 import type { SignatureFormState } from './types/signature'
 import { AdminOverride } from './components/builder/AdminOverride'
-import { BlockList } from './components/builder/BlockList'
 import { BrandSelector } from './components/builder/BrandSelector'
 import { ContentEditor } from './components/builder/ContentEditor'
 import { CustomFieldsEditor } from './components/builder/CustomFieldsEditor'
@@ -68,9 +67,16 @@ function App() {
   return (
     <div className="min-h-screen bg-ctp-base text-ctp-text">
       <header className="flex flex-wrap items-center gap-1 border-b border-ctp-surface0 bg-ctp-mantle px-3 py-2 lg:flex-nowrap">
-        <div className="min-w-0 flex-1 shrink">
-          <h1 className="text-lg font-semibold tracking-tight">UXi SignOff</h1>
-          <p className="hidden text-xs text-ctp-subtext0 md:block">Multi-brand email signature builder</p>
+        <div className="flex min-w-0 flex-1 shrink items-center gap-2">
+          <img
+            src="/assets/uxi-creative-marketing/logo.png"
+            alt="UXi Creative Marketing"
+            className="h-9 w-9 shrink-0 rounded-full"
+          />
+          <div className="min-w-0">
+            <h1 className="text-lg font-semibold tracking-tight">UXi SignOff</h1>
+            <p className="hidden text-xs text-ctp-subtext0 md:block">Multi-brand email signature builder</p>
+          </div>
         </div>
         <div className="flex shrink-0 items-center gap-0.5">
           <Tooltip content="Undo last change">
@@ -143,13 +149,12 @@ function App() {
           <BuilderPanelToolbar />
           <BrandSelector brandId={state.brandId} onChange={onBrandChange} />
           <TemplatePicker state={state} onChange={setState} />
-          <LayoutSpacingPanel state={state} onChange={setState} />
-          <BlockList blocks={state.blocks} onChange={(blocks) => setState({ ...state, blocks })} />
           <LogoControls brand={brand} state={state} onChange={setState} />
           <ContentEditor brand={brand} state={state} onChange={setState} />
-          <CustomFieldsEditor state={state} onChange={setState} />
           <SocialEditor state={state} onChange={setState} />
+          <CustomFieldsEditor state={state} onChange={setState} />
           <LegalEditor brand={brand} state={state} onChange={setState} />
+          <LayoutSpacingPanel state={state} onChange={setState} />
           <AdminOverride value={state.paletteOverride} defaults={brand.palette} onChange={(paletteOverride) => setState({ ...state, paletteOverride })} />
           <ProfilesBar state={state} onLoad={setState} showToast={showToast} />
           </BuilderSectionsProvider>

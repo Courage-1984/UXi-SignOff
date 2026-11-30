@@ -1,8 +1,43 @@
 import { describe, expect, it } from 'vitest'
 import { brands } from '../../config/brands'
 import { createDefaultState, CUSTOM_BANNER_ID } from '../../config/defaults'
+import type { BrandConfig } from '../../types/brand'
 import type { PrimaryFlow, TemplateId } from '../../types/signature'
 import { compileSignatureHtml } from '../compileSignature'
+
+/** Minimal valid BrandConfig for exercising compiler paths (e.g. decorations) that none of
+ *  the production brands use, without adding test-only brands to the real brand list. */
+function testBrand(overrides: Partial<BrandConfig> & { id: string }): BrandConfig {
+  return {
+    name: overrides.id,
+    palette: {
+      primary: '#111111',
+      accent: '#222222',
+      divider: '#222222',
+      textPrimary: '#111111',
+      textMuted: '#666666',
+      buttonBg: '#222222',
+      buttonText: '#ffffff',
+    },
+    fontFamily: 'Arial, Helvetica, sans-serif',
+    logos: [
+      {
+        id: 'primary',
+        label: 'Logo',
+        file: 'logo-primary.png',
+        width: 100,
+        height: 100,
+        naturalWidth: 200,
+        naturalHeight: 200,
+        alt: 'Logo',
+      },
+    ],
+    banners: [],
+    defaults: { website: 'https://example.com', address: '', tagline: '', social: {}, ctas: [] },
+    legalDisclaimer: { text: 'Test disclaimer.', locked: false },
+    ...overrides,
+  }
+}
 
 const ASSET_BASE = 'https://example.github.io/UXi-SignOff'
 const FORBIDDEN = [
@@ -35,8 +70,9 @@ const TEMPLATES: TemplateId[] = [
 
 const FLOWS: PrimaryFlow[] = ['row', 'row-reverse', 'column', 'column-reverse']
 
-function sampleState(brandId: string, templateId: TemplateId) {
-  const brand = brands.find((b) => b.id === brandId)!
+function sampleState(brandIdOrBrand: string | BrandConfig, templateId: TemplateId) {
+  const brand =
+    typeof brandIdOrBrand === 'string' ? brands.find((b) => b.id === brandIdOrBrand)! : brandIdOrBrand
   const state = createDefaultState(brand, templateId)
   state.identity = {
     fullName: 'Jane Doe',
@@ -56,7 +92,7 @@ function sampleState(brandId: string, templateId: TemplateId) {
 }
 
 describe('compileSignatureHtml', () => {
-  for (const brandId of ['uxi-creative', 'partner-alpha']) {
+  for (const brandId of ['uxi-creative', 'partner-alpha', 'amc']) {
     for (const templateId of TEMPLATES) {
       it(`email-safe ${brandId} / ${templateId}`, () => {
         const { state, brand } = sampleState(brandId, templateId)
@@ -89,11 +125,11 @@ describe('compileSignatureHtml', () => {
     expect(html).toContain('https://cal.example.com')
   })
 
-  it('qa-shapes wide logo respects display width', () => {
-    const { state, brand } = sampleState('qa-shapes', 'classic-split')
-    state.logoId = 'wide'
+  it('wide logo variant respects display width', () => {
+    const { state, brand } = sampleState('amc', 'classic-split')
+    state.logoId = 'landscape-white'
     const { html } = compileSignatureHtml(state, brand, { assetBaseUrl: ASSET_BASE })
-    expect(html).toContain('logo-wide.png')
+    expect(html).toContain('amc-white-logo-landscape-light.jpg')
     expect(html).toMatch(/width="160"/)
     expect(html).toMatch(/width:\s*160px/)
   })
@@ -138,14 +174,44 @@ describe('compileSignatureHtml', () => {
   })
 
   it('panel-split uses panel background when decoration present', () => {
-    const { state, brand } = sampleState('ref-amc-panel', 'panel-split')
+    const brand = testBrand({
+      id: 'test-panel-split',
+      palette: {
+        primary: '#15803d',
+        accent: '#facc15',
+        divider: '#facc15',
+        textPrimary: '#1e293b',
+        textMuted: '#64748b',
+        buttonBg: '#15803d',
+        buttonText: '#ffffff',
+      },
+      decorations: {
+        panelLeft: 'panel-left.png',
+        contactIcons: { role: 'icon-role.png', phone: 'icon-phone.png' },
+      },
+    })
+    const { state } = sampleState(brand, 'panel-split')
     const { html } = compileSignatureHtml(state, brand, { assetBaseUrl: ASSET_BASE })
     expect(html).toContain('decorations/panel-left.png')
     expect(html).toContain('bgcolor="#15803d"')
   })
 
   it('headshot-affiliate uses prefix labels', () => {
-    const { state, brand } = sampleState('ref-affiliate', 'headshot-affiliate')
+    const brand = testBrand({
+      id: 'test-affiliate',
+      banners: [
+        {
+          id: 'affiliate',
+          label: 'Affiliate CTA',
+          file: 'affiliate-cta.png',
+          width: 560,
+          height: 120,
+          defaultUrl: 'https://example.com/affiliate',
+          alt: 'Become an affiliate',
+        },
+      ],
+    })
+    const { state } = sampleState(brand, 'headshot-affiliate')
     const { html } = compileSignatureHtml(state, brand, { assetBaseUrl: ASSET_BASE })
     expect(html).toContain('w:')
     expect(html).toContain('e:')
@@ -153,20 +219,51 @@ describe('compileSignatureHtml', () => {
   })
 
   it('logo-promo-stack renders accent name and banner', () => {
-    const { state, brand } = sampleState('ref-promo-stack', 'logo-promo-stack')
+    const brand = testBrand({
+      id: 'test-promo-stack',
+      palette: {
+        primary: '#ad1457',
+        accent: '#c2185b',
+        divider: '#c2185b',
+        textPrimary: '#4a148c',
+        textMuted: '#757575',
+        buttonBg: '#c2185b',
+        buttonText: '#ffffff',
+      },
+      banners: [
+        {
+          id: 'event',
+          label: 'Event promo',
+          file: 'event-promo.png',
+          width: 560,
+          height: 140,
+          defaultUrl: 'https://example.com/tickets',
+          alt: 'Fall Festival',
+        },
+      ],
+    })
+    const { state } = sampleState(brand, 'logo-promo-stack')
     const { html } = compileSignatureHtml(state, brand, { assetBaseUrl: ASSET_BASE })
     expect(html).toContain('event-promo.png')
     expect(html).toMatch(/#c2185b/i)
   })
 
   it('conference-hero renders hero decoration', () => {
-    const { state, brand } = sampleState('ref-conference-hero', 'conference-hero')
+    const brand = testBrand({
+      id: 'test-conference-hero',
+      decorations: { hero: 'conference-hero.png' },
+    })
+    const { state } = sampleState(brand, 'conference-hero')
     const { html } = compileSignatureHtml(state, brand, { assetBaseUrl: ASSET_BASE })
     expect(html).toContain('decorations/conference-hero.png')
   })
 
   it('partner-showcase renders partner strip', () => {
-    const { state, brand } = sampleState('ref-partner-showcase', 'partner-showcase')
+    const brand = testBrand({
+      id: 'test-partner-showcase',
+      decorations: { sideAccent: 'side-accent.png', partnerStrip: 'partner-strip.png' },
+    })
+    const { state } = sampleState(brand, 'partner-showcase')
     const { html } = compileSignatureHtml(state, brand, { assetBaseUrl: ASSET_BASE })
     expect(html).toContain('decorations/partner-strip.png')
     expect(html).toContain('decorations/side-accent.png')

@@ -12,9 +12,14 @@ body,
   min-height: 100%;
 }
 
-.preview-full-invert img {
+/* Partial-inversion clients (Outlook.com, Gmail Android) flip backgrounds/text but leave
+   images alone — counter-invert images so they cancel the wrapper's invert filter. */
+.preview-partial-invert img {
   filter: invert(1) hue-rotate(180deg);
 }
+
+/* Full-inversion clients (Gmail iOS, classic Outlook for Windows) invert everything,
+   images included — intentionally no counter-filter here so logos show the real breakage. */
 
 body {
   font-family: 'Segoe UI', Arial, Helvetica, sans-serif;

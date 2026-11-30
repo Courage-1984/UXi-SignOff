@@ -27,7 +27,7 @@ describe('applyTemplateToState', () => {
   })
 
   it('logo-promo-stack to panel-split resets blocks and legal', () => {
-    const brand = brands.find((b) => b.id === 'ref-promo-stack')!
+    const brand = brands.find((b) => b.id === 'uxi-creative')!
     let state = createDefaultState(brand, 'logo-promo-stack')
     state = applyTemplateToState(state, 'panel-split')
     expect(state.blocks.find((b) => b.id === 'banner')?.enabled).toBe(false)
@@ -44,7 +44,7 @@ describe('applyTemplateToState', () => {
   })
 
   it('conference-hero sets first banner when brand has banners', () => {
-    const brand = brands.find((b) => b.id === 'ref-promo-stack')!
+    const brand = brands.find((b) => b.id === 'uxi-creative')!
     const state = applyTemplateToState(createDefaultState(brand, 'classic-split'), 'conference-hero')
     expect(state.blocks.find((b) => b.id === 'banner')?.enabled).toBe(true)
     expect(state.banner.bannerId).toBe(brand.banners[0]!.id)

@@ -42,6 +42,7 @@ export interface BrandDefaults {
     youtube?: string
   }
   ctas: Array<{ label: string; url: string }>
+  headshot?: { url: string; alt: string }
 }
 
 export interface BrandLegalDisclaimer {

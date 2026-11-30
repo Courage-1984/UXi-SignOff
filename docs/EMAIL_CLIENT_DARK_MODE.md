@@ -26,8 +26,8 @@ Apple Mail often keeps authored colors in the message body, but system “dark b
 |--------|---------|---------------------|
 | **Light** (`unchangedLight`) | Light reading pane, unchanged signature | White message card on gray surround |
 | **Dark UI** (`darkChromeUnchanged`) | Dark chrome, unchanged message | Gmail web–style: dark surround, white message body |
-| **Partial** (`partialInvert`) | Partial inversion (approximate) | Dark message shell + mild brightness/contrast on signature wrapper |
-| **Full** (`fullInvert`) | Full inversion (approximate) | CSS `invert` + `hue-rotate` on signature; `img` counter-filter to preserve logos |
+| **Partial** (`partialInvert`) | Partial inversion (approximate) | CSS `invert` + `hue-rotate` on the signature wrapper, with an `img` counter-filter so photos/logos cancel back to normal — these clients selectively invert backgrounds/text but leave images alone |
+| **Full** (`fullInvert`) | Full inversion (approximate) | Same `invert` + `hue-rotate` on the wrapper, **no** counter-filter on `img` — images invert along with everything else, matching the real logo-mangling these clients are known for |
 
 Clients differ by OS, app version, and user settings (“Turn on the lights”, never invert, etc.). **Always test** a real send to your targets.
 

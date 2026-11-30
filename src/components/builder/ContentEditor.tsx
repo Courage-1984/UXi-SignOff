@@ -1,5 +1,6 @@
 import type { BrandConfig } from '../../types/brand'
 import { CUSTOM_BANNER_ID, NO_BANNER_ID } from '../../config/defaults'
+import { isBlockEnabled, withBlockEnabled } from '../../lib/blocks'
 import type { SignatureFormState } from '../../types/signature'
 import { BuilderSection } from './BuilderSection'
 
@@ -23,7 +24,7 @@ export function ContentEditor({ brand, state, onChange }: ContentEditorProps) {
   const bannerActive = state.banner.bannerId !== NO_BANNER_ID
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-2">
       <BuilderSection sectionId="identity" title="Identity & contact" defaultOpen>
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label="Full name" value={state.identity.fullName} onChange={(v) => setIdentity('fullName', v)} />
@@ -38,6 +39,14 @@ export function ContentEditor({ brand, state, onChange }: ContentEditorProps) {
       </BuilderSection>
 
       <BuilderSection sectionId="cta" title="CTA buttons">
+        <label className="mb-3 flex items-center gap-2 text-sm text-ctp-text">
+          <input
+            type="checkbox"
+            checked={isBlockEnabled(state.blocks, 'cta')}
+            onChange={(e) => onChange({ ...state, blocks: withBlockEnabled(state.blocks, 'cta', e.target.checked) })}
+          />
+          Show in signature
+        </label>
         <div className="mb-3 grid gap-2 sm:grid-cols-2">
           <label className="text-xs text-ctp-subtext0">
             Direction
@@ -104,6 +113,7 @@ export function ContentEditor({ brand, state, onChange }: ContentEditorProps) {
               const banner = brand.banners.find((b) => b.id === id)
               onChange({
                 ...state,
+                blocks: withBlockEnabled(state.blocks, 'banner', id !== NO_BANNER_ID),
                 banner: {
                   ...state.banner,
                   bannerId: id,

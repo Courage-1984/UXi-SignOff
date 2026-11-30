@@ -1,5 +1,6 @@
 import type { SignatureFormState } from '../../types/signature'
 import { SOCIAL_ICON_VARIANTS } from '../../config/socialIconVariants'
+import { isBlockEnabled, withBlockEnabled } from '../../lib/blocks'
 import { BuilderSection } from './BuilderSection'
 
 const inputClass =
@@ -17,6 +18,14 @@ export function SocialEditor({ state, onChange }: Props) {
   return (
     <BuilderSection sectionId="social" title="Social links">
       <div className="space-y-2">
+        <label className="flex items-center gap-2 text-sm text-ctp-text">
+          <input
+            type="checkbox"
+            checked={isBlockEnabled(state.blocks, 'social')}
+            onChange={(e) => onChange({ ...state, blocks: withBlockEnabled(state.blocks, 'social', e.target.checked) })}
+          />
+          Show in signature
+        </label>
         <FieldSelect
           label="Display mode"
           value={social.displayMode}

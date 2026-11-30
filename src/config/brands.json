@@ -3,12 +3,12 @@
     "id": "uxi-creative",
     "name": "UXi Creative",
     "palette": {
-      "primary": "#1A1A2E",
-      "accent": "#E94560",
-      "divider": "#E94560",
-      "textPrimary": "#1A1A2E",
+      "primary": "#081828",
+      "accent": "#2FB888",
+      "divider": "#2FB888",
+      "textPrimary": "#081828",
       "textMuted": "#6B7280",
-      "buttonBg": "#E94560",
+      "buttonBg": "#081828",
       "buttonText": "#FFFFFF"
     },
     "fontFamily": "'Segoe UI', Arial, Helvetica, sans-serif",
@@ -127,294 +127,69 @@
     }
   },
   {
-    "id": "partner-beta",
-    "name": "Partner Beta",
+    "id": "amc",
+    "name": "AMC",
     "palette": {
-      "primary": "#2D3142",
-      "accent": "#EF8354",
-      "divider": "#EF8354",
-      "textPrimary": "#2D3142",
-      "textMuted": "#7A7A7A",
-      "buttonBg": "#EF8354",
-      "buttonText": "#FFFFFF"
+      "primary": "#0C4834",
+      "accent": "#27B159",
+      "divider": "#27B159",
+      "textPrimary": "#0C4834",
+      "textMuted": "#6B7280",
+      "buttonBg": "#FFD400",
+      "buttonText": "#0C4834"
     },
-    "fontFamily": "Arial, Helvetica, sans-serif",
+    "fontFamily": "'Segoe UI', Arial, Helvetica, sans-serif",
     "logoBacking": { "enabled": true, "color": "#ffffff", "padding": "4px" },
     "logos": [
       {
-        "id": "primary",
-        "label": "Primary Logo",
-        "file": "logo-primary.png",
-        "width": 130,
-        "height": 42,
-        "naturalWidth": 260,
-        "naturalHeight": 84,
-        "alt": "Partner Beta"
-      }
-    ],
-    "banners": [
-      {
-        "id": "campaign-a",
-        "label": "Product Launch",
-        "file": "banner-campaign-a.png",
-        "width": 560,
-        "height": 95,
-        "defaultUrl": "https://partnerbeta.example.com/launch",
-        "alt": "Partner Beta — Product Launch"
-      }
-    ],
-    "defaults": {
-      "website": "https://partnerbeta.example.com",
-      "address": "88 Loop Street, Cape Town, 8001",
-      "tagline": "Built for people.",
-      "social": {
-        "linkedin": "https://linkedin.com/company/partner-beta",
-        "youtube": "https://youtube.com/@partnerbeta"
-      },
-      "ctas": [{ "label": "Explore Products", "url": "https://partnerbeta.example.com/products" }]
-    },
-    "legalDisclaimer": {
-      "text": "The information in this email is provided by Partner Beta and may be subject to professional privilege.",
-      "locked": false
-    }
-  },
-  {
-    "id": "qa-shapes",
-    "name": "QA Shapes (E2E)",
-    "palette": {
-      "primary": "#2563EB",
-      "accent": "#7C3AED",
-      "divider": "#7C3AED",
-      "textPrimary": "#1E293B",
-      "textMuted": "#64748B",
-      "buttonBg": "#2563EB",
-      "buttonText": "#FFFFFF"
-    },
-    "fontFamily": "Arial, Helvetica, sans-serif",
-    "logoBacking": { "enabled": true, "color": "#ffffff", "padding": "4px" },
-    "logos": [
-      {
-        "id": "wide",
-        "label": "Wide wordmark",
-        "file": "logo-wide.png",
+        "id": "landscape",
+        "label": "Colour logo (landscape)",
+        "file": "logos/amc-colour-logo-landscape-dark.png",
         "width": 160,
-        "height": 32,
-        "naturalWidth": 400,
-        "naturalHeight": 80,
-        "alt": "QA wide logo"
+        "height": 84,
+        "naturalWidth": 1201,
+        "naturalHeight": 631,
+        "alt": "African Marketing Confederation"
       },
       {
         "id": "square",
-        "label": "Square mark",
-        "file": "logo-square.png",
+        "label": "Colour logo (square)",
+        "file": "logos/amc-colour-logo-square-dark.png",
         "width": 64,
         "height": 64,
         "naturalWidth": 200,
         "naturalHeight": 200,
-        "alt": "QA square logo"
-      },
-      {
-        "id": "tall",
-        "label": "Tall crest",
-        "file": "logo-tall.png",
-        "width": 48,
-        "height": 128,
-        "naturalWidth": 120,
-        "naturalHeight": 320,
-        "alt": "QA tall logo"
-      }
-    ],
-    "banners": [
-      {
-        "id": "wide",
-        "label": "Wide banner",
-        "file": "banner-wide.png",
-        "width": 560,
-        "height": 80,
-        "defaultUrl": "https://example.com/wide",
-        "alt": "QA wide banner"
-      },
-      {
-        "id": "square",
-        "label": "Square banner",
-        "file": "banner-square.png",
-        "width": 400,
-        "height": 400,
-        "defaultUrl": "https://example.com/square",
-        "alt": "QA square banner"
-      }
-    ],
-    "defaults": {
-      "website": "https://example.com",
-      "address": "QA Asset Lab, Test City",
-      "tagline": "Shape matrix brand.",
-      "social": {
-        "linkedin": "https://linkedin.com/company/qa-shapes"
-      },
-      "ctas": [{ "label": "QA CTA", "url": "https://example.com/cta" }]
-    },
-    "legalDisclaimer": {
-      "text": "QA brand for automated and manual E2E testing only.",
-      "locked": false
-    }
-  },
-  {
-    "id": "ref-amc-panel",
-    "name": "Ref — AMC panel split",
-    "palette": {
-      "primary": "#15803d",
-      "accent": "#facc15",
-      "divider": "#facc15",
-      "textPrimary": "#1e293b",
-      "textMuted": "#64748b",
-      "buttonBg": "#15803d",
-      "buttonText": "#ffffff"
-    },
-    "fontFamily": "Arial, Helvetica, sans-serif",
-    "logos": [
-      {
-        "id": "primary",
-        "label": "AMC logo",
-        "file": "logo-primary.png",
-        "width": 120,
-        "height": 100,
-        "naturalWidth": 400,
-        "naturalHeight": 200,
         "alt": "African Marketing Confederation"
-      }
-    ],
-    "banners": [],
-    "defaults": {
-      "website": "https://africanmarketingconfederation.org",
-      "address": "Lusaka, Zambia",
-      "tagline": "",
-      "social": { "linkedin": "https://linkedin.com/company/amc" },
-      "ctas": []
-    },
-    "legalDisclaimer": { "text": "Reference showcase brand for panel-split template.", "locked": false },
-    "decorations": {
-      "panelLeft": "panel-left.png",
-      "contactIcons": { "role": "icon-role.png", "phone": "icon-phone.png" }
-    }
-  },
-  {
-    "id": "ref-affiliate",
-    "name": "Ref — Affiliate stack",
-    "palette": {
-      "primary": "#0f172a",
-      "accent": "#0ea5e9",
-      "divider": "#0ea5e9",
-      "textPrimary": "#0f172a",
-      "textMuted": "#64748b",
-      "buttonBg": "#0ea5e9",
-      "buttonText": "#ffffff"
-    },
-    "fontFamily": "Arial, Helvetica, sans-serif",
-    "logos": [
-      {
-        "id": "primary",
-        "label": "Company mark",
-        "file": "affiliate-cta.png",
-        "width": 1,
-        "height": 1,
-        "naturalWidth": 1,
-        "naturalHeight": 1,
-        "alt": ""
-      }
-    ],
-    "banners": [
-      {
-        "id": "affiliate",
-        "label": "Affiliate CTA",
-        "file": "affiliate-cta.png",
-        "width": 560,
-        "height": 120,
-        "defaultUrl": "https://example.com/affiliate",
-        "alt": "Become an affiliate"
-      }
-    ],
-    "defaults": {
-      "website": "https://newoldstamp.com",
-      "address": "",
-      "tagline": "",
-      "social": {
-        "facebook": "https://facebook.com",
-        "x": "https://x.com",
-        "linkedin": "https://linkedin.com",
-        "youtube": "https://pinterest.com"
       },
-      "ctas": []
-    },
-    "legalDisclaimer": { "text": "Reference showcase brand for headshot-affiliate template.", "locked": false }
-  },
-  {
-    "id": "ref-promo-stack",
-    "name": "Ref — Logo promo stack",
-    "palette": {
-      "primary": "#ad1457",
-      "accent": "#c2185b",
-      "divider": "#c2185b",
-      "textPrimary": "#4a148c",
-      "textMuted": "#757575",
-      "buttonBg": "#c2185b",
-      "buttonText": "#ffffff"
-    },
-    "fontFamily": "Arial, Helvetica, sans-serif",
-    "logos": [
       {
-        "id": "primary",
-        "label": "Organization mark",
-        "file": "logo-primary.png",
-        "width": 80,
-        "height": 80,
-        "naturalWidth": 200,
-        "naturalHeight": 200,
-        "alt": "Organization logo"
-      }
-    ],
-    "banners": [
+        "id": "vertical",
+        "label": "Colour logo (vertical)",
+        "file": "logos/amc-colour-logo-vertical-dark.png",
+        "width": 90,
+        "height": 120,
+        "naturalWidth": 519,
+        "naturalHeight": 692,
+        "alt": "African Marketing Confederation"
+      },
       {
-        "id": "event",
-        "label": "Event promo",
-        "file": "event-promo.png",
-        "width": 560,
-        "height": 140,
-        "defaultUrl": "https://example.com/tickets",
-        "alt": "Fall Festival"
-      }
-    ],
-    "defaults": {
-      "website": "https://nashville.com",
-      "address": "Nashville",
-      "tagline": "",
-      "social": {},
-      "ctas": []
-    },
-    "legalDisclaimer": { "text": "Reference showcase brand for logo-promo-stack template.", "locked": false }
-  },
-  {
-    "id": "ref-conference-hero",
-    "name": "Ref — Conference hero",
-    "palette": {
-      "primary": "#14532d",
-      "accent": "#ca8a04",
-      "divider": "#ca8a04",
-      "textPrimary": "#14532d",
-      "textMuted": "#4b5563",
-      "buttonBg": "#14532d",
-      "buttonText": "#ffffff"
-    },
-    "fontFamily": "Arial, Helvetica, sans-serif",
-    "logos": [
+        "id": "landscape-white",
+        "label": "White logo (landscape, for dark backgrounds)",
+        "file": "logos/amc-white-logo-landscape-light.jpg",
+        "width": 160,
+        "height": 70,
+        "naturalWidth": 1080,
+        "naturalHeight": 474,
+        "alt": "African Marketing Confederation"
+      },
       {
-        "id": "primary",
-        "label": "AMC",
-        "file": "conference-hero.png",
-        "width": 1,
-        "height": 1,
-        "naturalWidth": 1,
-        "naturalHeight": 1,
-        "alt": ""
+        "id": "vertical-white",
+        "label": "White logo (vertical, for dark backgrounds)",
+        "file": "logos/amc-white-logo-vertical-light.jpg",
+        "width": 90,
+        "height": 120,
+        "naturalWidth": 1080,
+        "naturalHeight": 1439,
+        "alt": "African Marketing Confederation"
       }
     ],
     "banners": [],
@@ -422,50 +197,13 @@
       "website": "https://www.africanmarketingconfederation.org",
       "address": "",
       "tagline": "",
-      "social": { "linkedin": "https://linkedin.com/company/amc" },
-      "ctas": [{ "label": "Submit Your Nomination", "url": "https://example.com/nominate" }]
+      "social": {},
+      "ctas": [{ "label": "Visit Website", "url": "https://www.africanmarketingconfederation.org" }],
+      "headshot": { "url": "/assets/brands/amc/people/image.png", "alt": "AMC team member" }
     },
-    "legalDisclaimer": { "text": "Reference showcase brand for conference-hero template.", "locked": false },
-    "decorations": { "hero": "conference-hero.png" }
-  },
-  {
-    "id": "ref-partner-showcase",
-    "name": "Ref — Partner showcase",
-    "palette": {
-      "primary": "#166534",
-      "accent": "#84cc16",
-      "divider": "#166534",
-      "textPrimary": "#14532d",
-      "textMuted": "#6b7280",
-      "buttonBg": "#166534",
-      "buttonText": "#ffffff"
-    },
-    "fontFamily": "Arial, Helvetica, sans-serif",
-    "logoBacking": { "enabled": true, "color": "#ffffff", "padding": "8px" },
-    "logos": [
-      {
-        "id": "primary",
-        "label": "Brand mark",
-        "file": "logo-primary.png",
-        "width": 100,
-        "height": 100,
-        "naturalWidth": 200,
-        "naturalHeight": 200,
-        "alt": "UXi Creative Marketing"
-      }
-    ],
-    "banners": [],
-    "defaults": {
-      "website": "https://uxicreative.co.za",
-      "address": "Harlequins Office Park, 164 Totius St, Pretoria",
-      "tagline": "",
-      "social": { "linkedin": "https://linkedin.com" },
-      "ctas": []
-    },
-    "legalDisclaimer": { "text": "Reference showcase brand for partner-showcase template.", "locked": false },
-    "decorations": {
-      "sideAccent": "side-accent.png",
-      "partnerStrip": "partner-strip.png"
+    "legalDisclaimer": {
+      "text": "This email and any attachments are confidential and intended solely for the addressee. If you have received this email in error, please notify the sender and delete it from your system.",
+      "locked": false
     }
   }
 ]
