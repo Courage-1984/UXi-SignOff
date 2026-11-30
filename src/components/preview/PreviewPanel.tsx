@@ -24,6 +24,12 @@ export function PreviewPanel({
   const previewWidth = widthMode === 'desktop' ? 640 : 360
   const preset = getPreviewPreset(renderingPreset)
 
+  // Signatures are fixed-width tables (SIGNATURE_WIDTH_PX, see compiler/layout) — real mobile
+  // mail apps shrink fixed-width content to fit the viewport rather than letting it overflow.
+  const SIGNATURE_WIDTH_PX = 600
+  const BODY_PADDING_PX = 32
+  const signatureScale = Math.min(1, (previewWidth - BODY_PADDING_PX) / SIGNATURE_WIDTH_PX)
+
   return (
     <div className="flex max-w-full flex-col">
       <div className="mb-2 flex flex-wrap gap-2">
@@ -70,7 +76,10 @@ export function PreviewPanel({
             <p className="mb-4">Hi there — thanks for your time today. Looking forward to next steps.</p>
             <div
               className={preset.signatureWrapperClass}
-              style={preset.signatureInlineStyle}
+              style={{
+                ...preset.signatureInlineStyle,
+                ...(signatureScale < 1 ? { zoom: signatureScale } : {}),
+              }}
               dangerouslySetInnerHTML={{ __html: html }}
             />
           </div>

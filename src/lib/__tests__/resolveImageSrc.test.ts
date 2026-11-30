@@ -18,4 +18,9 @@ describe('resolveImageSrc', () => {
     expect(resolveImageSrc(base, 'https://cdn.example.com/anim.gif')).toBe('https://cdn.example.com/anim.gif')
     expect(resolveImageSrc(base, '/assets/qa/anim.gif')).toContain('.gif')
   })
+
+  it('passes through data URIs untouched', () => {
+    const dataUri = 'data:image/svg+xml,%3Csvg%3E%3C%2Fsvg%3E'
+    expect(resolveImageSrc(base, dataUri)).toBe(dataUri)
+  })
 })

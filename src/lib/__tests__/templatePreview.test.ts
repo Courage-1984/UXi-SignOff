@@ -39,6 +39,13 @@ describe('templatePreview', () => {
     expect(state.brandId).toBe('uxi-creative')
   })
 
+  it('shows a placeholder banner for brands with no configured banners', () => {
+    const state = createDefaultState(brands.find((b) => b.id === 'amc')!, 'classic-split')
+    const ctx = { brandId: state.brandId, logoId: state.logoId, paletteOverride: state.paletteOverride }
+    const html = getTemplatePreviewHtml('conference-hero', ctx)
+    expect(html).toMatch(/data:image\/svg\+xml/)
+  })
+
   it('reflects palette override in compiled html', () => {
     const ctx = uxiCtx()
     const base = getTemplatePreviewHtml('panel-split', ctx)

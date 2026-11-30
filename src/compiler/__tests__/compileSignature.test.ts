@@ -196,6 +196,14 @@ describe('compileSignatureHtml', () => {
     expect(html).toContain('bgcolor="#15803d"')
   })
 
+  it('panel-split renders cta buttons when the cta block is enabled', () => {
+    const brand = testBrand({ id: 'test-panel-split-cta' })
+    const { state } = sampleState(brand, 'panel-split')
+    expect(state.blocks.find((b) => b.id === 'cta')?.enabled).toBe(true)
+    const { html } = compileSignatureHtml(state, brand, { assetBaseUrl: ASSET_BASE })
+    expect(html).toContain(state.cta.buttons[0]!.label)
+  })
+
   it('headshot-affiliate uses prefix labels', () => {
     const brand = testBrand({
       id: 'test-affiliate',
@@ -216,6 +224,14 @@ describe('compileSignatureHtml', () => {
     expect(html).toContain('w:')
     expect(html).toContain('e:')
     expect(html).toContain('affiliate-cta.png')
+  })
+
+  it('headshot-affiliate renders cta buttons when the cta block is enabled', () => {
+    const brand = testBrand({ id: 'test-affiliate-cta' })
+    const { state } = sampleState(brand, 'headshot-affiliate')
+    expect(state.blocks.find((b) => b.id === 'cta')?.enabled).toBe(true)
+    const { html } = compileSignatureHtml(state, brand, { assetBaseUrl: ASSET_BASE })
+    expect(html).toContain(state.cta.buttons[0]!.label)
   })
 
   it('logo-promo-stack renders accent name and banner', () => {

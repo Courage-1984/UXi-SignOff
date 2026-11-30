@@ -54,6 +54,11 @@ export function renderPanelSplit(ctx: CompileContext): string {
   const panelBg = panelUrl
     ? ` background="${escapeHtml(panelUrl)}"`
     : ''
+  // CTA buttons use the brand's buttonBg/buttonText, which can match the colored left panel
+  // (e.g. when buttonBg === primary) — render them in the white right panel instead so they
+  // stay visible regardless of brand palette.
+  const ctaBlock = renderEnabledBlocks(blocksOnly(ctx, ['cta']))
+  const cta = ctaBlock ? `<tr><td align="center">${ctaBlock}</td></tr>` : ''
   const legal = renderEnabledBlocks(blocksOnly(ctx, ['legal']))
 
   const inner = `${presentationTable('width="100%"')}<tr>
@@ -66,7 +71,7 @@ export function renderPanelSplit(ctx: CompileContext): string {
       'background-color': '#ffffff',
       padding: '16px',
       'vertical-align': 'middle',
-    })}">${presentationTable('width="100%"')}<tr><td align="center">${logo}</td></tr>${renderPanelWebsiteFooter(ctx)}</table></td>
+    })}">${presentationTable('width="100%"')}<tr><td align="center">${logo}</td></tr>${renderPanelWebsiteFooter(ctx)}${cta}</table></td>
   </tr></table>${legal}`
 
   return wrapOuterSignature(ctx, inner)
@@ -75,6 +80,7 @@ export function renderPanelSplit(ctx: CompileContext): string {
 export function renderHeadshotAffiliate(ctx: CompileContext): string {
   const head = renderHeadshot(ctx)
   const identity = renderIdentityBlock(ctx)
+  const cta = renderEnabledBlocks(blocksOnly(ctx, ['cta']))
   const social = ctx.state.blocks.some((b) => b.id === 'social' && b.enabled) ? renderSocialBlock(ctx) : ''
   const banner = ctx.state.blocks.some((b) => b.id === 'banner' && b.enabled) ? renderBannerBlock(ctx) : ''
   const legal = renderEnabledBlocks(blocksOnly(ctx, ['legal']))
@@ -89,6 +95,7 @@ export function renderHeadshotAffiliate(ctx: CompileContext): string {
 
   const inner = `${presentationTable('width="100%"')}<tr><td style="${cardPad}">
     ${profileRow}
+    ${cta}
     ${social}
     ${banner}
     ${legal}

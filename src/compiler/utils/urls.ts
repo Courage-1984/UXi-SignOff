@@ -34,7 +34,8 @@ export function normalizeDisplayUrl(url: string): string {
 export function resolveImageSrc(assetBaseUrl: string, url: string): string {
   const trimmed = url.trim()
   if (!trimmed) return ''
-  if (/^https?:\/\//i.test(trimmed)) return trimmed
+  // Already-absolute URLs (http(s):, data:, blob:, …) pass through untouched.
+  if (/^[a-z][a-z0-9+.-]*:/i.test(trimmed)) return trimmed
   const base = assetBaseUrl.replace(/\/$/, '')
   const path = trimmed.startsWith('/') ? trimmed : `/${trimmed}`
   return `${base}${path}`
