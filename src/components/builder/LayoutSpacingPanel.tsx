@@ -1,4 +1,4 @@
-import { usesFlowLayout } from '../../config/templateCapabilities'
+import { canStack, isStacking, usesFlowLayout } from '../../config/templateCapabilities'
 import type { SignatureFormState, SpacingSettings, TextDensity } from '../../types/signature'
 import { BuilderSection } from './BuilderSection'
 
@@ -14,6 +14,7 @@ export function LayoutSpacingPanel({ state, onChange }: Props) {
   const { spacing, layout } = state
   const flowLayout = usesFlowLayout(state.templateId)
   const rowFlow = flowLayout && layout.primaryFlow.startsWith('row')
+  const stacking = isStacking(state)
 
   const setSpacing = (partial: Partial<SpacingSettings>) =>
     onChange({ ...state, spacing: { ...spacing, ...partial, divider: { ...spacing.divider, ...partial.divider } } })
@@ -52,7 +53,24 @@ export function LayoutSpacingPanel({ state, onChange }: Props) {
             </select>
           </label>
         )}
-        {rowFlow && (
+        {canStack(state) && (
+          <div>
+            <label className="flex items-center gap-2 text-sm text-ctp-text">
+              <input
+                type="checkbox"
+                checked={stacking}
+                aria-describedby="stacking-hint"
+                onChange={(e) => onChange({ ...state, layout: { ...layout, stackOnNarrow: e.target.checked } })}
+              />
+              Stack on narrow screens (trial)
+            </label>
+            <p id="stacking-hint" className="mt-1 text-xs text-ctp-subtext0">
+              Logo and details sit side by side when there is room, and stack when there is not. Choose the Mobile
+              preview to see it. Not yet tested in email apps, so send yourself a test before relying on it.
+            </p>
+          </div>
+        )}
+        {rowFlow && !stacking && (
           <label className="block text-xs text-ctp-subtext0">
             Vertical align
             <select

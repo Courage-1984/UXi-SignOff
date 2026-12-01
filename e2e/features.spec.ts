@@ -562,3 +562,30 @@ test('photo layouts show a placeholder until a real photo is added', async ({ pa
   await section(page, 'Logo & headshot').getByLabel('Headshot image URL').fill('/assets/qa/headshot-square.png')
   await expect(page.getByText('The headshot is still the placeholder picture.')).toHaveCount(0)
 })
+
+test('stack on narrow screens: side by side on desktop, stacked in the mobile preview', async ({ page }) => {
+  const toggle = page.getByLabel('Stack on narrow screens (trial)')
+  await expect(toggle).not.toBeChecked()
+  await changes(page, 'turning stacking on', () => toggle.check())
+
+  const columnsLevel = () =>
+    signature(page).evaluate((node) => {
+      const details = node.querySelector('table[align="left"][width="300"]')!
+      return Math.abs(details.getBoundingClientRect().top - details.previousElementSibling!.getBoundingClientRect().top) < 2
+    })
+  const preview = page.getByRole('button', { name: 'Desktop', exact: true })
+  await preview.click()
+  await expect.poll(columnsLevel).toBe(true)
+  await page.getByRole('button', { name: 'Mobile', exact: true }).click()
+  await expect.poll(columnsLevel).toBe(false)
+  // laid out at the width available, not shrunk from 600px, and nothing cut off
+  await expect.poll(() => signature(page).evaluate((node) => node.scrollWidth - node.clientWidth)).toBe(0)
+  await expect(page.getByTestId('preview-zoom')).toHaveCount(0)
+
+  await section(page, 'Layout & spacing').getByLabel('Flow direction').selectOption('row-reverse')
+  await expect(toggle).toHaveCount(0)
+  await pickTemplate(page, 'compact-stacked')
+  await expect(toggle).toHaveCount(0)
+  await pickTemplate(page, 'classic-split')
+  await expect(toggle).not.toBeChecked()
+})

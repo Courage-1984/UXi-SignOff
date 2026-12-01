@@ -1,4 +1,5 @@
-import { usesFlowLayout } from '../../config/templateCapabilities'
+import { STACKED_COLUMN_PX } from '../../config/constants'
+import { isStacking, usesFlowLayout } from '../../config/templateCapabilities'
 import type { CompileContext } from '../context'
 import { escapeHtml, inlineStyle, presentationTable } from '../utils/html'
 import { normalizeHref } from '../utils/urls'
@@ -29,6 +30,8 @@ type Button = CompileContext['state']['cta']['buttons'][number]
 function rowWidthFor(ctx: CompileContext): number {
   const { templateId, layout } = ctx.state
   if (templateId === 'panel-split') return 220
+  // what is left of the narrow column after the divider and its gap
+  if (isStacking(ctx.state)) return STACKED_COLUMN_PX - ctx.state.spacing.columnGapPx - 4
   if (['dual-visual', 'name-badge', 'monogram', 'profile-card'].includes(templateId)) return 360
   return usesFlowLayout(templateId) && layout.primaryFlow.startsWith('row') ? 380 : 540
 }

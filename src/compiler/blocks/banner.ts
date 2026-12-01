@@ -1,4 +1,5 @@
 import { CUSTOM_BANNER_ID, NO_BANNER_ID } from '../../config/constants'
+import { isStacking } from '../../config/templateCapabilities'
 import type { CompileContext } from '../context'
 import { escapeHtml, inlineStyle, presentationTable } from '../utils/html'
 import { appendUtm, normalizeHref, resolveAssetUrl, resolveImageSrc } from '../utils/urls'
@@ -61,7 +62,11 @@ export function renderBannerBlock(ctx: CompileContext): string {
     })
   }
 
-  return `${presentationTable()}<tr><td style="${inlineStyle({ padding: `${ctx.state.spacing.blockGapPx}px 0 0 0` })}">
+  // a signature that stacks must be able to get narrower than its banner
+  const fluid = isStacking(ctx.state)
+  if (fluid) imgStyle = `${imgStyle}; width: 100%; height: auto; max-height: none`
+
+  return `${presentationTable(fluid ? 'width="100%"' : '')}<tr><td style="${inlineStyle({ padding: `${ctx.state.spacing.blockGapPx}px 0 0 0` })}">
   <a href="${escapeHtml(href)}">
     <img src="${escapeHtml(src)}" width="${width}"${heightAttr} alt="${escapeHtml(alt)}" style="${imgStyle}" />
   </a>

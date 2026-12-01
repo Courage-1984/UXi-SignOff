@@ -2,6 +2,7 @@ import { useCallback, useMemo, useState } from 'react'
 import { BookOpen, Copy, FileCode2, Moon, Redo2, RotateCcw, Share2, Sun, Undo2 } from 'lucide-react'
 import { getBrandById } from './config/brands'
 import { compileSignatureHtml, getDefaultAssetBaseUrl } from './compiler/compileSignature'
+import { isStacking } from './config/templateCapabilities'
 import { useBuilderTheme } from './hooks/useBuilderTheme'
 import { useSignatureState, type ShareLinkResult } from './hooks/useSignatureState'
 import { useToast } from './hooks/useToast'
@@ -171,6 +172,7 @@ function App() {
           <PreviewStats html={compiled.html} warnings={warnings} />
           <PreviewPanel
             html={compiled.html}
+            stacks={isStacking(state)}
             widthMode={widthMode}
             renderingPreset={renderingPreset}
             onWidthModeChange={setWidthMode}

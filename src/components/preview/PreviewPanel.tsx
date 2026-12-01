@@ -12,6 +12,8 @@ import { Tooltip } from '../ui/Tooltip'
 
 interface PreviewPanelProps {
   html: string
+  /** the signature stacks its columns when narrow, so the mobile preview must not just shrink it */
+  stacks: boolean
   widthMode: 'desktop' | 'mobile'
   renderingPreset: PreviewRenderingPreset
   onWidthModeChange: (mode: 'desktop' | 'mobile') => void
@@ -20,6 +22,7 @@ interface PreviewPanelProps {
 
 export function PreviewPanel({
   html,
+  stacks,
   widthMode,
   renderingPreset,
   onWidthModeChange,
@@ -31,7 +34,8 @@ export function PreviewPanel({
   // Real mail apps shrink a fixed-width signature to fit the screen, so scale it to the space the
   // message body really has. On full-screen layouts, also shrink it so all of it is on screen.
   const fitHeight = useMediaQuery(SHELL_QUERY)
-  const { frameRef, messageRef, slotRef, signatureRef, scale } = usePreviewScale(fitHeight)
+  const fluid = stacks && widthMode === 'mobile'
+  const { frameRef, messageRef, slotRef, signatureRef, scale } = usePreviewScale(fitHeight, fluid)
 
   return (
     <div className="flex max-w-full flex-col shell:min-h-0 shell:flex-1">
@@ -91,7 +95,7 @@ export function PreviewPanel({
                 ref={signatureRef}
                 data-testid="signature-preview"
                 className={preset.signatureWrapperClass}
-                style={{ ...preset.signatureInlineStyle, width: SIGNATURE_WIDTH_PX, zoom: scale }}
+                style={{ ...preset.signatureInlineStyle, width: fluid ? '100%' : SIGNATURE_WIDTH_PX, zoom: scale }}
                 dangerouslySetInnerHTML={{ __html: html }}
               />
             </div>

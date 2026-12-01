@@ -120,6 +120,8 @@ export interface LegalFields {
 export interface LayoutSettings {
   primaryFlow: PrimaryFlow
   blockAlign: BlockAlign
+  /** Side-by-side columns move under each other when there is no room. Only some layouts offer it. */
+  stackOnNarrow?: boolean
 }
 
 export interface DividerSettings {

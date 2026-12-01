@@ -141,6 +141,7 @@ function sanitizeForBrand(input: Dict, brand: BrandConfig): SignatureFormState {
         base.layout.primaryFlow,
       ),
       blockAlign: oneOf(layout.blockAlign, ['top', 'middle', 'bottom'] as const, base.layout.blockAlign),
+      ...(layout.stackOnNarrow === true ? { stackOnNarrow: true } : {}),
     },
     spacing: {
       outerPaddingPx: int(spacing.outerPaddingPx, base.spacing.outerPaddingPx, 0, 24),

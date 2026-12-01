@@ -7,8 +7,9 @@ const px = (value: string) => Number.parseFloat(value) || 0
  * Scale for the signature inside the preview. `frame` is the box the mock email sits in, `message`
  * the mock email, `slot` the space for the signature and `signature` the zoomed signature itself.
  * Height is only fitted when the frame's height comes from the screen rather than from its content.
+ * A fluid signature is laid out at the width available, so it is never scaled.
  */
-export function usePreviewScale(fitHeight: boolean) {
+export function usePreviewScale(fitHeight: boolean, fluid = false) {
   const frameRef = useRef<HTMLDivElement>(null)
   const messageRef = useRef<HTMLDivElement>(null)
   const slotRef = useRef<HTMLDivElement>(null)
@@ -23,6 +24,10 @@ export function usePreviewScale(fitHeight: boolean) {
     if (!frame || !message || !slot || !signature) return
 
     const measure = () => {
+      if (fluid) {
+        setScale(1)
+        return
+      }
       if (!fitHeight) {
         setScale(previewScale(slot.clientWidth))
         return
@@ -40,7 +45,7 @@ export function usePreviewScale(fitHeight: boolean) {
     // the message grows and shrinks with the signature, including when its images finish loading
     for (const element of [frame, message, slot]) observer.observe(element)
     return () => observer.disconnect()
-  }, [fitHeight])
+  }, [fitHeight, fluid])
 
   return { frameRef, messageRef, slotRef, signatureRef, scale }
 }

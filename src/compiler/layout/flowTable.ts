@@ -1,3 +1,4 @@
+import { STACKED_COLUMN_PX } from '../../config/constants'
 import type { CompileContext } from '../context'
 import { inlineStyle, presentationTable } from '../utils/html'
 import { horizontalDividerRow, verticalDividerCell } from './divider'
@@ -30,6 +31,37 @@ function composeRow(ctx: CompileContext, primary: string, secondary: string): st
     ${rule}${rule ? gap : ''}
     <td valign="${v}" style="${inlineStyle({ 'vertical-align': v })}">${right}</td>
   </tr></table>`
+}
+
+/**
+ * Columns that sit side by side when there is room and stack when there is not. Left-aligned tables
+ * wrap like floated images, which needs neither flexbox nor a style block (pasted signatures tend to
+ * lose those). The vertical divider is the edge of a column, so it still reads well once stacked.
+ */
+export function renderStackingLayout(ctx: CompileContext, logoSlot: string, bodySlot: string): string {
+  const { spacing } = ctx.state
+  const { divider, columnGapPx: gap } = spacing
+  const rule =
+    divider.visible && divider.thicknessPx > 0
+      ? `${divider.thicknessPx}px ${divider.style} ${ctx.palette.divider}`
+      : undefined
+
+  const column = (content: string, css: Record<string, string | undefined>, width?: number) =>
+    content
+      ? `<table cellpadding="0" cellspacing="0" border="0" role="presentation" align="left"${
+          width ? ` width="${width}" style="width:${width}px;max-width:100%;"` : ''
+        }><tr><td valign="top" style="${inlineStyle({ 'vertical-align': 'top', ...css })}">${content}</td></tr></table>`
+      : ''
+
+  // The logo column carries the space below it, which only shows once the details have moved under it.
+  const logo = column(logoSlot, { padding: `0 ${gap}px ${spacing.blockGapPx}px 0` })
+  const details = column(
+    bodySlot,
+    { 'border-left': rule, padding: rule ? `0 0 0 ${gap}px` : '0' },
+    STACKED_COLUMN_PX,
+  )
+
+  return `${presentationTable('width="100%"')}<tr><td>${logo}${details}</td></tr></table>`
 }
 
 export function wrapOuterSignature(ctx: CompileContext, inner: string): string {
