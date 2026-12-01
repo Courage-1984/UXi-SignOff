@@ -1,20 +1,13 @@
-import { useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { BookOpen, Copy, FileCode2, Moon, Redo2, RotateCcw, Share2, Sun, Undo2 } from 'lucide-react'
 import { getBrandById } from './config/brands'
 import { compileSignatureHtml, getDefaultAssetBaseUrl } from './compiler/compileSignature'
 import { useBuilderTheme } from './hooks/useBuilderTheme'
-import { useSignatureState } from './hooks/useSignatureState'
+import { useSignatureState, type ShareLinkResult } from './hooks/useSignatureState'
+import { useToast } from './hooks/useToast'
 import { copyRawHtml, copyRichHtml } from './lib/clipboard'
-import {
-  saveProfile,
-  listProfiles,
-  loadProfile,
-  deleteProfile,
-  exportProfilesJson,
-  importProfilesFromJson,
-} from './lib/profiles'
+import { getReadinessWarnings } from './lib/readiness'
 import { encodeShareHash, toShareableSlice } from './lib/shareState'
-import type { SignatureFormState } from './types/signature'
 import { AdminOverride } from './components/builder/AdminOverride'
 import { BrandSelector } from './components/builder/BrandSelector'
 import { ContentEditor } from './components/builder/ContentEditor'
@@ -23,22 +16,32 @@ import { LayoutSpacingPanel } from './components/builder/LayoutSpacingPanel'
 import { LegalEditor } from './components/builder/LegalEditor'
 import { LogoControls } from './components/builder/LogoControls'
 import { PasteGuideModal } from './components/builder/PasteGuideModal'
+import { ProfilesBar } from './components/builder/ProfilesBar'
 import { SocialEditor } from './components/builder/SocialEditor'
 import { TemplatePicker } from './components/builder/TemplatePicker'
 import { PreviewPanel } from './components/preview/PreviewPanel'
 import { PreviewStats } from './components/preview/PreviewStats'
 import { Toast } from './components/ui/Toast'
 import { Tooltip, TooltipButton } from './components/ui/Tooltip'
-import { BuilderSection } from './components/builder/BuilderSection'
 import { BuilderPanelToolbar } from './components/builder/BuilderPanelToolbar'
 import { BuilderSectionsProvider } from './context/BuilderSectionsContext'
 import type { PreviewRenderingPreset } from './lib/previewRenderingPresets'
 
 function App() {
-  const { state, setState, setBrand, resetToBrandDefaults, undo, redo } = useSignatureState()
+  const { toast, showToast } = useToast()
+  const onShareLink = useCallback(
+    (result: ShareLinkResult) =>
+      showToast(
+        result === 'applied'
+          ? 'Shared layout applied. Undo to go back.'
+          : 'That share link is damaged or uses a brand this builder no longer has.',
+      ),
+    [showToast],
+  )
+  const { state, setState, setBrand, resetToBrandDefaults, undo, redo, canUndo, canRedo } =
+    useSignatureState(onShareLink)
   const brand = getBrandById(state.brandId)!
   const { theme, toggle: toggleTheme } = useBuilderTheme()
-  const [toast, setToast] = useState<string | null>(null)
   const [guideOpen, setGuideOpen] = useState(false)
   const [widthMode, setWidthMode] = useState<'desktop' | 'mobile'>('desktop')
   const [renderingPreset, setRenderingPreset] = useState<PreviewRenderingPreset>('unchangedLight')
@@ -47,21 +50,24 @@ function App() {
     return compileSignatureHtml(state, brand, { assetBaseUrl: getDefaultAssetBaseUrl() })
   }, [state, brand])
 
-  const showToast = (message: string) => {
-    setToast(message)
-    window.setTimeout(() => setToast(null), 3500)
-  }
+  const warnings = useMemo(() => getReadinessWarnings(state, compiled.html), [state, compiled.html])
+  const warningNote = warnings.length
+    ? ` Check the ${warnings.length === 1 ? 'warning' : `${warnings.length} warnings`} above the preview.`
+    : ''
 
   const onBrandChange = (id: string) => {
     if (id === state.brandId) return
     if (window.confirm('Switching brand resets fields to that brand’s defaults. Continue?')) setBrand(id)
   }
 
-  const copyShareLink = () => {
+  const copyShareLink = async () => {
     const hash = encodeShareHash(toShareableSlice(state))
     const url = `${window.location.origin}${window.location.pathname}#tpl=${hash}`
-    void navigator.clipboard.writeText(url)
-    showToast('Shareable template link copied (personal fields excluded).')
+    showToast(
+      (await copyRawHtml(url))
+        ? 'Shareable template link copied (personal fields excluded).'
+        : 'Could not copy the share link.',
+    )
   }
 
   return (
@@ -80,12 +86,12 @@ function App() {
         </div>
         <div className="flex shrink-0 items-center gap-0.5">
           <Tooltip content="Undo last change">
-            <button type="button" onClick={undo} aria-label="Undo last change" className="rounded-md border border-ctp-surface1 p-1.5">
+            <button type="button" onClick={undo} disabled={!canUndo} aria-label="Undo last change" className="rounded-md border border-ctp-surface1 p-1.5 disabled:opacity-40">
               <Undo2 size={14} />
             </button>
           </Tooltip>
           <Tooltip content="Redo">
-            <button type="button" onClick={redo} aria-label="Redo" className="rounded-md border border-ctp-surface1 p-1.5">
+            <button type="button" onClick={redo} disabled={!canRedo} aria-label="Redo" className="rounded-md border border-ctp-surface1 p-1.5 disabled:opacity-40">
               <Redo2 size={14} />
             </button>
           </Tooltip>
@@ -106,8 +112,8 @@ function App() {
             primary
             onClick={async () => {
               const result = await copyRichHtml(compiled.html, compiled.plainText)
-              if (result === 'rich') showToast('Rich signature copied — paste into your email client.')
-              else if (result === 'plain') showToast('Copied plain text only — try Chrome or Copy Raw HTML.')
+              if (result === 'rich') showToast(`Rich signature copied. Paste it into your email client.${warningNote}`)
+              else if (result === 'plain') showToast('Copied plain text only. Try Chrome, or use the HTML button.')
               else showToast('Copy failed.')
             }}
           >
@@ -117,7 +123,7 @@ function App() {
           <TooltipButton
             content="Copy table HTML source for developers"
             onClick={async () => {
-              showToast((await copyRawHtml(compiled.html)) ? 'HTML source copied.' : 'Copy failed.')
+              showToast((await copyRawHtml(compiled.html)) ? `HTML source copied.${warningNote}` : 'Copy failed.')
             }}
           >
             <FileCode2 size={14} />
@@ -143,7 +149,7 @@ function App() {
         </div>
       </header>
 
-      <main className="grid gap-3 p-3 lg:grid-cols-2 lg:gap-4 lg:p-4 lg:min-h-0 lg:flex-1 lg:overflow-hidden">
+      <main className="grid grid-cols-1 gap-3 p-3 lg:grid-cols-2 lg:gap-4 lg:p-4 lg:min-h-0 lg:flex-1 lg:overflow-hidden">
         <section className="space-y-2 rounded-xl border border-ctp-surface0 bg-ctp-mantle p-2 shadow-sm lg:relative lg:min-h-0 lg:overflow-y-auto lg:p-3">
           <BuilderSectionsProvider>
           <BuilderPanelToolbar />
@@ -162,7 +168,7 @@ function App() {
 
         <section className="lg:relative lg:min-h-0 lg:overflow-y-auto lg:pr-1">
           <h2 className="mb-2 text-xs font-medium uppercase tracking-wide text-ctp-subtext0">Live preview</h2>
-          <PreviewStats html={compiled.html} state={state} />
+          <PreviewStats html={compiled.html} warnings={warnings} />
           <PreviewPanel
             html={compiled.html}
             widthMode={widthMode}
@@ -174,67 +180,8 @@ function App() {
       </main>
 
       <PasteGuideModal open={guideOpen} onClose={() => setGuideOpen(false)} />
-      <Toast message={toast} onClear={() => setToast(null)} />
+      <Toast message={toast} />
     </div>
-  )
-}
-
-function ProfilesBar({ state, onLoad, showToast }: { state: SignatureFormState; onLoad: (s: SignatureFormState) => void; showToast: (m: string) => void }) {
-  const [name, setName] = useState('')
-  const profiles = listProfiles()
-  return (
-    <BuilderSection sectionId="profiles" title="Saved profiles">
-      <div className="text-sm">
-      <div className="flex gap-2">
-        <input className="flex-1 rounded border border-ctp-surface1 bg-ctp-base px-2 py-1" value={name} placeholder="Profile name" onChange={(e) => setName(e.target.value)} />
-        <button type="button" className="rounded bg-ctp-accent px-2 py-1 text-white" onClick={() => { if (name.trim()) { saveProfile(name, state); showToast('Profile saved'); setName('') } }}>Save</button>
-      </div>
-      <div className="mt-2 flex flex-wrap gap-2">
-        <button
-          type="button"
-          className="rounded border border-ctp-surface1 px-2 py-1 text-xs"
-          onClick={() => {
-            const blob = new Blob([exportProfilesJson()], { type: 'application/json' })
-            const url = URL.createObjectURL(blob)
-            const anchor = document.createElement('a')
-            anchor.href = url
-            anchor.download = 'uxi-signoff-profiles.json'
-            anchor.click()
-            URL.revokeObjectURL(url)
-            showToast('Profiles JSON downloaded')
-          }}
-        >
-          Export JSON
-        </button>
-        <label className="cursor-pointer rounded border border-ctp-surface1 px-2 py-1 text-xs">
-          Import JSON
-          <input
-            type="file"
-            accept="application/json"
-            className="hidden"
-            onChange={(e) => {
-              const file = e.target.files?.[0]
-              if (!file) return
-              const reader = new FileReader()
-              reader.onload = () => {
-                const ok = importProfilesFromJson(String(reader.result))
-                showToast(ok ? 'Profiles imported' : 'Import failed')
-              }
-              reader.readAsText(file)
-            }}
-          />
-        </label>
-      </div>
-      <ul className="mt-2 space-y-1">
-        {profiles.map((p) => (
-          <li key={p.id} className="flex gap-2">
-            <button type="button" className="text-ctp-accent" onClick={() => { const s = loadProfile(p.id); if (s) onLoad(s) }}>{p.name}</button>
-            <button type="button" className="text-xs text-ctp-red" onClick={() => deleteProfile(p.id)}>Delete</button>
-          </li>
-        ))}
-      </ul>
-      </div>
-    </BuilderSection>
   )
 }
 

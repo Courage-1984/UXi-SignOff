@@ -27,8 +27,9 @@ export function renderLogo(ctx: CompileContext): string {
   if (customUrl) {
     src = resolveImageSrc(ctx.assetBaseUrl, customUrl)
     if (!src) return ''
-    naturalW = ctx.state.logoRender.maxWidthPx * 2
-    naturalH = ctx.state.logoRender.maxHeightPx * 2
+    // The image's real size is unknown, so only the width is fixed and it keeps its own shape.
+    naturalW = 0
+    naturalH = 0
     alt = ctx.state.logoRender.altOverride.trim() || logo?.alt || ctx.brand.name
   } else {
     src = resolveAssetUrl(ctx.assetBaseUrl, ctx.brand.id, logo!.file)
@@ -49,12 +50,12 @@ export function renderLogo(ctx: CompileContext): string {
     border: '0',
     outline: 'none',
     width: `${dims.width}px`,
-    height: `${dims.height}px`,
+    height: customUrl ? 'auto' : `${dims.height}px`,
     'max-width': `${dims.width}px`,
     '-ms-interpolation-mode': 'bicubic',
   })
 
-  const img = `<img src="${escapeHtml(src)}" width="${dims.width}" height="${dims.height}" alt="${escapeHtml(alt)}" style="${imgStyle}" />`
+  const img = `<img src="${escapeHtml(src)}" width="${dims.width}"${customUrl ? '' : ` height="${dims.height}"`} alt="${escapeHtml(alt)}" style="${imgStyle}" />`
 
   const rounded = 'rounded' in backing && backing.rounded
   const cellStyle = backing.enabled

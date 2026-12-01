@@ -31,13 +31,13 @@ export function renderCtaBlock(ctx: CompileContext): string {
 
   if (direction === 'column') {
     const rows = buttons.map((b) => `<tr>${renderButton(b.label, b.url, ctx)}</tr>`).join('')
-    return `${presentationTable()}<tr><td style="${inlineStyle({ padding: `${padTop}px 0 0 0` })}">
+    return `${presentationTable('width="100%"')}<tr><td align="${alignAttr(align)}" style="${inlineStyle({ padding: `${padTop}px 0 0 0` })}">
       ${presentationTable('align="' + alignAttr(align) + '"')}${rows}</table>
     </td></tr></table>`
   }
 
   const cells = buttons.map((b, i) => `${i > 0 ? spacerCell(8) : ''}${renderButton(b.label, b.url, ctx)}`).join('')
-  return `${presentationTable()}<tr><td align="${alignAttr(align)}" style="${inlineStyle({ padding: `${padTop}px 0 0 0` })}">
+  return `${presentationTable('width="100%"')}<tr><td align="${alignAttr(align)}" style="${inlineStyle({ padding: `${padTop}px 0 0 0` })}">
     ${presentationTable('align="' + alignAttr(align) + '"')}<tr>${cells}</tr></table>
   </td></tr></table>`
 }

@@ -1,89 +1,79 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { getBrandById } from '../config/brands'
+import { useCallback, useEffect, useReducer, useRef } from 'react'
+import { DEFAULT_BRAND_ID, getBrandById } from '../config/brands'
 import { createDefaultState } from '../config/defaults'
-import { applyShareableSlice, decodeShareHash } from '../lib/shareState'
-import type { SignatureFormState, TemplateId } from '../types/signature'
+import { historyReducer, initHistory, type History, type HistoryAction } from '../lib/history'
 import { loadPersistedState, savePersistedState } from '../lib/persistence'
+import { applyShareableSlice, decodeShareHash } from '../lib/shareState'
+import type { SignatureFormState } from '../types/signature'
 
-const MAX_HISTORY = 50
+export type ShareLinkResult = 'applied' | 'invalid'
 
-export function useSignatureState() {
-  const initialBrand = getBrandById(loadPersistedState()?.brandId ?? 'uxi-creative')
-  const [state, setStateRaw] = useState<SignatureFormState>(() => {
-    const saved = loadPersistedState()
-    if (saved && getBrandById(saved.brandId)) return saved
-    return createDefaultState(initialBrand!)
-  })
-  const history = useRef<SignatureFormState[]>([])
-  const index = useRef(0)
+type Setter = SignatureFormState | ((prev: SignatureFormState) => SignatureFormState)
 
-  useEffect(() => {
-    if (history.current.length === 0) {
-      history.current = [state]
-      index.current = 0
-    }
-  }, [])
+/** Text fields keep the browser's own Ctrl+Z. */
+function isTextEntry(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false
+  if (target.isContentEditable || target instanceof HTMLTextAreaElement) return true
+  return target instanceof HTMLInputElement && !['checkbox', 'radio', 'range', 'color', 'button'].includes(target.type)
+}
 
-  const setState = useCallback((next: SignatureFormState | ((prev: SignatureFormState) => SignatureFormState)) => {
-    setStateRaw((prev) => {
-      const value = typeof next === 'function' ? next(prev) : next
-      const trimmed = history.current.slice(0, index.current + 1)
-      trimmed.push(value)
-      if (trimmed.length > MAX_HISTORY) trimmed.shift()
-      history.current = trimmed
-      index.current = trimmed.length - 1
-      return value
-    })
-  }, [])
+export function useSignatureState(onShareLink?: (result: ShareLinkResult) => void) {
+  const [history, dispatch] = useReducer(
+    historyReducer as (h: History<SignatureFormState>, a: HistoryAction<SignatureFormState>) => History<SignatureFormState>,
+    undefined,
+    () => initHistory(loadPersistedState() ?? createDefaultState(getBrandById(DEFAULT_BRAND_ID)!)),
+  )
+  const state = history.present
+
+  const setState = useCallback((next: Setter) => dispatch({ type: 'set', next, at: Date.now() }), [])
+  const undo = useCallback(() => dispatch({ type: 'undo' }), [])
+  const redo = useCallback(() => dispatch({ type: 'redo' }), [])
 
   useEffect(() => {
     savePersistedState(state)
   }, [state])
 
+  const latest = useRef({ state, onShareLink })
   useEffect(() => {
-    const hash = window.location.hash.replace(/^#/, '')
-    if (!hash.startsWith('tpl=')) return
-    const decoded = decodeShareHash(hash.slice(4))
-    if (!decoded) return
-    setState((prev) => applyShareableSlice(prev, decoded))
+    latest.current = { state, onShareLink }
+  })
+
+  useEffect(() => {
+    const applyFromUrl = () => {
+      const hash = window.location.hash.replace(/^#/, '')
+      if (!hash.startsWith('tpl=')) return
+      // Consume the link, so that reloading does not overwrite later edits.
+      window.history.replaceState(null, '', window.location.pathname + window.location.search)
+      const slice = decodeShareHash(hash.slice(4))
+      const next = slice ? applyShareableSlice(latest.current.state, slice) : null
+      if (next) setState(next)
+      latest.current.onShareLink?.(next ? 'applied' : 'invalid')
+    }
+    applyFromUrl()
+    window.addEventListener('hashchange', applyFromUrl)
+    return () => window.removeEventListener('hashchange', applyFromUrl)
   }, [setState])
 
   const setBrand = useCallback(
     (brandId: string) => {
       const brand = getBrandById(brandId)
-      if (!brand) return
-      setState(createDefaultState(brand))
+      if (brand) setState(createDefaultState(brand))
     },
     [setState],
   )
 
-  const resetToBrandDefaults = useCallback(
-    (templateId?: TemplateId) => {
-      const brand = getBrandById(state.brandId)
-      if (brand) setState(createDefaultState(brand, templateId ?? state.templateId))
-    },
-    [setState, state.brandId, state.templateId],
-  )
-
-  const undo = useCallback(() => {
-    if (index.current <= 0) return
-    index.current -= 1
-    setStateRaw(history.current[index.current]!)
-  }, [])
-
-  const redo = useCallback(() => {
-    if (index.current >= history.current.length - 1) return
-    index.current += 1
-    setStateRaw(history.current[index.current]!)
-  }, [])
+  const resetToBrandDefaults = useCallback(() => {
+    setState((prev) => createDefaultState(getBrandById(prev.brandId)!, prev.templateId))
+  }, [setState])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (!(e.ctrlKey || e.metaKey)) return
-      if (e.key === 'z' && !e.shiftKey) {
+      if (!(e.ctrlKey || e.metaKey) || isTextEntry(e.target)) return
+      const key = e.key.toLowerCase()
+      if (key === 'z' && !e.shiftKey) {
         e.preventDefault()
         undo()
-      } else if ((e.key === 'z' && e.shiftKey) || e.key === 'y') {
+      } else if ((key === 'z' && e.shiftKey) || key === 'y') {
         e.preventDefault()
         redo()
       }
@@ -92,5 +82,14 @@ export function useSignatureState() {
     return () => window.removeEventListener('keydown', onKey)
   }, [undo, redo])
 
-  return { state, setState, setBrand, resetToBrandDefaults, undo, redo }
+  return {
+    state,
+    setState,
+    setBrand,
+    resetToBrandDefaults,
+    undo,
+    redo,
+    canUndo: history.past.length > 0,
+    canRedo: history.future.length > 0,
+  }
 }

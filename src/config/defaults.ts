@@ -1,6 +1,6 @@
 import type { BrandConfig } from '../types/brand'
 import type { BlockConfig, SignatureFormState, TemplateId } from '../types/signature'
-import { applyStructuralPreset } from './applyTemplatePreset'
+import { applyStructuralPreset, logoSizeFor } from './applyTemplatePreset'
 import { getBrandById } from './brands'
 import { NO_BANNER_ID, DEFAULT_TEMPLATE } from './constants'
 import { getTemplatePreset } from './templatePresets'
@@ -13,8 +13,6 @@ export function applyTemplateToState(state: SignatureFormState, templateId: Temp
   if (!brand) return { ...state, templateId }
 
   const defaults = createDefaultState(brand, templateId)
-  const logoConfig = brand.logos.find((l) => l.id === state.logoId) ?? brand.logos[0]
-  const preset = getTemplatePreset(templateId)
 
   return {
     ...defaults,
@@ -24,7 +22,7 @@ export function applyTemplateToState(state: SignatureFormState, templateId: Temp
     logoId: state.logoId,
     logoRender: {
       ...defaults.logoRender,
-      maxWidthPx: preset.logoRender?.maxWidthPx ?? logoConfig?.width ?? defaults.logoRender.maxWidthPx,
+      ...logoSizeFor(brand, state.logoId, templateId),
       altOverride: state.logoRender.altOverride,
       customImageUrl: state.logoRender.customImageUrl,
     },
@@ -107,7 +105,7 @@ export function createDefaultState(brand: BrandConfig, templateId: TemplateId = 
     spacing: JSON.parse(JSON.stringify(getTemplatePreset(templateId).spacing)),
     logoRender: {
       maxWidthPx: logo?.width ?? 140,
-      maxHeightPx: 80,
+      maxHeightPx: 80, // applyStructuralPreset sizes this for the chosen logo
       backingMode: 'brand-default',
       altOverride: '',
       customImageUrl: '',

@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react'
+import { useElementWidth } from '../../hooks/useElementWidth'
+import { SIGNATURE_WIDTH_PX, previewScale } from '../../lib/previewScale'
 import {
   PREVIEW_RENDERING_PRESETS,
   getPreviewPreset,
@@ -24,11 +26,10 @@ export function PreviewPanel({
   const previewWidth = widthMode === 'desktop' ? 640 : 360
   const preset = getPreviewPreset(renderingPreset)
 
-  // Signatures are fixed-width tables (SIGNATURE_WIDTH_PX, see compiler/layout) — real mobile
-  // mail apps shrink fixed-width content to fit the viewport rather than letting it overflow.
-  const SIGNATURE_WIDTH_PX = 600
-  const BODY_PADDING_PX = 32
-  const signatureScale = Math.min(1, (previewWidth - BODY_PADDING_PX) / SIGNATURE_WIDTH_PX)
+  // Real mail apps shrink a fixed-width signature to fit the screen, so scale it to the space the
+  // message body really has: the column can be narrower than the chosen preview width.
+  const [slotRef, slotWidth] = useElementWidth<HTMLDivElement>(SIGNATURE_WIDTH_PX)
+  const signatureScale = previewScale(slotWidth)
 
   return (
     <div className="flex max-w-full flex-col">
@@ -74,14 +75,14 @@ export function PreviewPanel({
           </div>
           <div className={`px-4 py-3 text-sm ${preset.bodyTextClass}`}>
             <p className="mb-4">Hi there — thanks for your time today. Looking forward to next steps.</p>
-            <div
-              className={preset.signatureWrapperClass}
-              style={{
-                ...preset.signatureInlineStyle,
-                ...(signatureScale < 1 ? { zoom: signatureScale } : {}),
-              }}
-              dangerouslySetInnerHTML={{ __html: html }}
-            />
+            <div ref={slotRef} className="overflow-hidden">
+              <div
+                data-testid="signature-preview"
+                className={preset.signatureWrapperClass}
+                style={{ ...preset.signatureInlineStyle, width: SIGNATURE_WIDTH_PX, zoom: signatureScale }}
+                dangerouslySetInnerHTML={{ __html: html }}
+              />
+            </div>
           </div>
         </div>
       </div>
@@ -107,6 +108,7 @@ function ToggleGroup({
           <button
             type="button"
             onClick={() => onChange(o.id)}
+            aria-pressed={value === o.id}
             aria-label={o.tooltip ?? o.label}
             className={`rounded-md px-2 py-1 text-[11px] font-medium ${
               value === o.id

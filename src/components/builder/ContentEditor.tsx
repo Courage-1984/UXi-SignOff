@@ -1,5 +1,6 @@
 import type { BrandConfig } from '../../types/brand'
 import { CUSTOM_BANNER_ID, NO_BANNER_ID } from '../../config/defaults'
+import { hiddenIdentityFields } from '../../config/templateCapabilities'
 import { isBlockEnabled, withBlockEnabled } from '../../lib/blocks'
 import type { SignatureFormState } from '../../types/signature'
 import { BuilderSection } from './BuilderSection'
@@ -22,10 +23,14 @@ export function ContentEditor({ brand, state, onChange }: ContentEditorProps) {
     onChange({ ...state, cta: { ...state.cta, buttons } })
 
   const bannerActive = state.banner.bannerId !== NO_BANNER_ID
+  const hidden = hiddenIdentityFields(state.templateId)
 
   return (
     <div className="space-y-2">
       <BuilderSection sectionId="identity" title="Identity & contact" defaultOpen>
+        {hidden.length > 0 && (
+          <p className="mb-2 text-xs text-ctp-subtext0">This layout does not show: {hidden.join(', ')}.</p>
+        )}
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label="Full name" value={state.identity.fullName} onChange={(v) => setIdentity('fullName', v)} />
           <Field label="Job title" value={state.identity.jobTitle} onChange={(v) => setIdentity('jobTitle', v)} />

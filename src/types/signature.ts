@@ -113,7 +113,6 @@ export interface DividerSettings {
   visible: boolean
   thicknessPx: number
   style: 'solid' | 'dashed' | 'dotted'
-  orientation: 'vertical' | 'horizontal'
 }
 
 export interface SpacingSettings {

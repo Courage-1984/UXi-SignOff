@@ -1,4 +1,5 @@
 import type { SignatureFormState } from '../../types/signature'
+import { SOCIAL_LABELS } from '../../config/socialIcons'
 import { SOCIAL_ICON_VARIANTS } from '../../config/socialIconVariants'
 import { isBlockEnabled, withBlockEnabled } from '../../lib/blocks'
 import { BuilderSection } from './BuilderSection'
@@ -67,8 +68,8 @@ export function SocialEditor({ state, onChange }: Props) {
             }
           />
         </div>
-        <FieldSelect
-          label="Separator (text mode)"
+        {social.displayMode === 'text' && <FieldSelect
+          label="Separator"
           value={social.separator}
           options={[
             ['pipe', '|'],
@@ -76,11 +77,11 @@ export function SocialEditor({ state, onChange }: Props) {
             ['slash', '/'],
           ]}
           onChange={(separator) => onChange({ ...state, social: { ...social, separator: separator as typeof social.separator } })}
-        />
+        />}
         {NETWORKS.map((key) => (
           <SocialRow
             key={key}
-            label={key}
+            label={SOCIAL_LABELS[key]}
             enabled={social[key].enabled}
             url={social[key].url}
             onEnabled={(en) => onChange({ ...state, social: { ...social, [key]: { ...social[key], enabled: en } } })}
@@ -139,11 +140,11 @@ function SocialRow({
 }) {
   return (
     <div className="grid gap-2 sm:grid-cols-[auto_1fr] sm:items-center">
-      <label className="flex items-center gap-2 text-sm capitalize text-ctp-text">
+      <label className="flex items-center gap-2 text-sm text-ctp-text">
         <input type="checkbox" checked={enabled} onChange={(e) => onEnabled(e.target.checked)} />
         {label}
       </label>
-      <input className={inputClass} disabled={!enabled} value={url} placeholder="https://" onChange={(e) => onUrl(e.target.value)} />
+      <input className={inputClass} aria-label={`${label} URL`} disabled={!enabled} value={url} placeholder="https://" onChange={(e) => onUrl(e.target.value)} />
     </div>
   )
 }

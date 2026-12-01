@@ -11,13 +11,22 @@ function systemDefault(): BuilderTheme {
 
 export function useBuilderTheme() {
   const [theme, setTheme] = useState<BuilderTheme>(() => {
-    const saved = localStorage.getItem(KEY) as BuilderTheme | null
-    return saved === 'mocha' || saved === 'latte' ? saved : systemDefault()
+    try {
+      const saved = localStorage.getItem(KEY)
+      if (saved === 'mocha' || saved === 'latte') return saved
+    } catch {
+      // storage blocked
+    }
+    return systemDefault()
   })
 
   useEffect(() => {
     document.documentElement.setAttribute('data-builder-theme', theme)
-    localStorage.setItem(KEY, theme)
+    try {
+      localStorage.setItem(KEY, theme)
+    } catch {
+      // storage blocked
+    }
   }, [theme])
 
   const toggle = () => setTheme((t) => (t === 'latte' ? 'mocha' : 'latte'))

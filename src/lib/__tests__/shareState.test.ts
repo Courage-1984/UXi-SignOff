@@ -12,7 +12,7 @@ describe('shareState', () => {
     const hash = encodeShareHash(toShareableSlice(state))
     const decoded = decodeShareHash(hash)
     expect(decoded?.brandId).toBe(brand.id)
-    const applied = applyShareableSlice(state, decoded!)
+    const applied = applyShareableSlice(state, decoded!)!
     expect(applied.identity.fullName).toBe('Secret User')
     expect(applied.templateId).toBe(state.templateId)
   })

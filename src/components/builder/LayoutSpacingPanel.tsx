@@ -1,3 +1,4 @@
+import { usesFlowLayout } from '../../config/templateCapabilities'
 import type { SignatureFormState, SpacingSettings, TextDensity } from '../../types/signature'
 import { BuilderSection } from './BuilderSection'
 
@@ -10,109 +11,127 @@ interface Props {
 }
 
 export function LayoutSpacingPanel({ state, onChange }: Props) {
+  const { spacing, layout } = state
+  const flowLayout = usesFlowLayout(state.templateId)
+  const rowFlow = flowLayout && layout.primaryFlow.startsWith('row')
+
   const setSpacing = (partial: Partial<SpacingSettings>) =>
-    onChange({ ...state, spacing: { ...state.spacing, ...partial, divider: { ...state.spacing.divider, ...partial.divider } } })
+    onChange({ ...state, spacing: { ...spacing, ...partial, divider: { ...spacing.divider, ...partial.divider } } })
+
+  const setDivider = (partial: Partial<SpacingSettings['divider']>) =>
+    setSpacing({ divider: { ...spacing.divider, ...partial } })
 
   const preset = (density: TextDensity, blockGap: number) =>
-    onChange({
-      ...state,
-      spacing: { ...state.spacing, density, blockGapPx: blockGap },
-    })
+    onChange({ ...state, spacing: { ...spacing, density, blockGapPx: blockGap } })
 
   return (
     <BuilderSection sectionId="layout" title="Layout & spacing" defaultOpen>
       <div className="space-y-3">
-        <label className="block text-xs text-ctp-subtext0">
-          Flow direction
-          <select
-            className={`${inputClass} mt-1`}
-            value={state.layout.primaryFlow}
-            onChange={(e) =>
-              onChange({ ...state, layout: { ...state.layout, primaryFlow: e.target.value as SignatureFormState['layout']['primaryFlow'] } })
-            }
-          >
-            <option value="row">Row — logo left</option>
-            <option value="row-reverse">Row reverse — logo right</option>
-            <option value="column">Column — logo top</option>
-            <option value="column-reverse">Column reverse — logo bottom</option>
-          </select>
-        </label>
-        <label className="block text-xs text-ctp-subtext0">
-          Vertical align
-          <select
-            className={`${inputClass} mt-1`}
-            value={state.layout.blockAlign}
-            onChange={(e) =>
-              onChange({ ...state, layout: { ...state.layout, blockAlign: e.target.value as SignatureFormState['layout']['blockAlign'] } })
-            }
-          >
-            <option value="top">Top</option>
-            <option value="middle">Middle</option>
-            <option value="bottom">Bottom</option>
-          </select>
-        </label>
-        <DensityPresets preset={preset} />
-        <Slider label="Outer padding (px)" value={state.spacing.outerPaddingPx} max={24} onChange={(v) => setSpacing({ outerPaddingPx: v })} />
-        <Slider label="Column gap (px)" value={state.spacing.columnGapPx} max={32} onChange={(v) => setSpacing({ columnGapPx: v })} />
-        <Slider label="Block gap (px)" value={state.spacing.blockGapPx} max={24} onChange={(v) => setSpacing({ blockGapPx: v })} />
-        <label className="flex items-center gap-2 text-sm text-ctp-text">
-          <input
-            type="checkbox"
-            checked={state.spacing.divider.visible}
-            onChange={(e) => setSpacing({ divider: { ...state.spacing.divider, visible: e.target.checked } })}
-          />
-          Show divider
-        </label>
-        <Slider label="Divider thickness" value={state.spacing.divider.thicknessPx} max={4} onChange={(v) => setSpacing({ divider: { ...state.spacing.divider, thicknessPx: v } })} />
-        <label className="block text-xs text-ctp-subtext0">
-          Divider style
-          <select
-            className={`${inputClass} mt-1`}
-            value={state.spacing.divider.style}
-            onChange={(e) =>
-              setSpacing({
-                divider: { ...state.spacing.divider, style: e.target.value as SpacingSettings['divider']['style'] },
-              })
-            }
-          >
-            <option value="solid">Solid</option>
-            <option value="dashed">Dashed</option>
-            <option value="dotted">Dotted</option>
-          </select>
-        </label>
-        <label className="block text-xs text-ctp-subtext0">
-          Divider orientation
-          <select
-            className={`${inputClass} mt-1`}
-            value={state.spacing.divider.orientation}
-            onChange={(e) =>
-              setSpacing({
-                divider: {
-                  ...state.spacing.divider,
-                  orientation: e.target.value as SpacingSettings['divider']['orientation'],
-                },
-              })
-            }
-          >
-            <option value="vertical">Vertical</option>
-            <option value="horizontal">Horizontal</option>
-          </select>
-        </label>
+        {!flowLayout && (
+          <p className="text-xs text-ctp-subtext0">
+            This template has a fixed arrangement, so flow, alignment and divider settings do not apply.
+          </p>
+        )}
+        {flowLayout && (
+          <label className="block text-xs text-ctp-subtext0">
+            Flow direction
+            <select
+              className={`${inputClass} mt-1`}
+              value={layout.primaryFlow}
+              onChange={(e) =>
+                onChange({
+                  ...state,
+                  layout: { ...layout, primaryFlow: e.target.value as SignatureFormState['layout']['primaryFlow'] },
+                })
+              }
+            >
+              <option value="row">Row — logo left</option>
+              <option value="row-reverse">Row reverse — logo right</option>
+              <option value="column">Column — logo top</option>
+              <option value="column-reverse">Column reverse — logo bottom</option>
+            </select>
+          </label>
+        )}
+        {rowFlow && (
+          <label className="block text-xs text-ctp-subtext0">
+            Vertical align
+            <select
+              className={`${inputClass} mt-1`}
+              value={layout.blockAlign}
+              onChange={(e) =>
+                onChange({
+                  ...state,
+                  layout: { ...layout, blockAlign: e.target.value as SignatureFormState['layout']['blockAlign'] },
+                })
+              }
+            >
+              <option value="top">Top</option>
+              <option value="middle">Middle</option>
+              <option value="bottom">Bottom</option>
+            </select>
+          </label>
+        )}
+        <DensityPresets preset={preset} density={spacing.density} />
+        <Slider label="Outer padding (px)" value={spacing.outerPaddingPx} max={24} onChange={(v) => setSpacing({ outerPaddingPx: v })} />
+        {rowFlow && (
+          <Slider label="Column gap (px)" value={spacing.columnGapPx} max={32} onChange={(v) => setSpacing({ columnGapPx: v })} />
+        )}
+        <Slider label="Block gap (px)" value={spacing.blockGapPx} max={24} onChange={(v) => setSpacing({ blockGapPx: v })} />
+        {flowLayout && (
+          <label className="flex items-center gap-2 text-sm text-ctp-text">
+            <input
+              type="checkbox"
+              checked={spacing.divider.visible}
+              // a zero-width divider would make the checkbox appear to do nothing
+              onChange={(e) => setDivider({ visible: e.target.checked, thicknessPx: spacing.divider.thicknessPx || 2 })}
+            />
+            Show divider between logo and details
+          </label>
+        )}
+        {flowLayout && spacing.divider.visible && (
+          <>
+            <Slider label="Divider thickness" value={spacing.divider.thicknessPx} min={1} max={4} onChange={(v) => setDivider({ thicknessPx: v })} />
+            <label className="block text-xs text-ctp-subtext0">
+              Divider style
+              <select
+                className={`${inputClass} mt-1`}
+                value={spacing.divider.style}
+                onChange={(e) => setDivider({ style: e.target.value as SpacingSettings['divider']['style'] })}
+              >
+                <option value="solid">Solid</option>
+                <option value="dashed">Dashed</option>
+                <option value="dotted">Dotted</option>
+              </select>
+            </label>
+          </>
+        )}
       </div>
     </BuilderSection>
   )
 }
 
-function Slider({ label, value, max, onChange }: { label: string; value: number; max: number; onChange: (v: number) => void }) {
+function Slider({
+  label,
+  value,
+  min = 0,
+  max,
+  onChange,
+}: {
+  label: string
+  value: number
+  min?: number
+  max: number
+  onChange: (v: number) => void
+}) {
   return (
     <label className="block text-xs text-ctp-subtext0">
       {label}: {value}
-      <input type="range" min={0} max={max} value={value} className="mt-1 w-full" onChange={(e) => onChange(Number(e.target.value))} />
+      <input type="range" min={min} max={max} value={value} className="mt-1 w-full" onChange={(e) => onChange(Number(e.target.value))} />
     </label>
   )
 }
 
-function DensityPresets({ preset }: { preset: (d: TextDensity, g: number) => void }) {
+function DensityPresets({ preset, density }: { preset: (d: TextDensity, g: number) => void; density: TextDensity }) {
   return (
     <div className="flex flex-wrap gap-2">
       {[
@@ -123,7 +142,10 @@ function DensityPresets({ preset }: { preset: (d: TextDensity, g: number) => voi
         <button
           key={p.id}
           type="button"
-          className="rounded-md border border-ctp-surface1 bg-ctp-mantle px-2 py-1 text-xs capitalize text-ctp-text"
+          aria-pressed={density === p.d}
+          className={`rounded-md border bg-ctp-mantle px-2 py-1 text-xs capitalize text-ctp-text ${
+            density === p.d ? 'border-ctp-accent ring-1 ring-ctp-accent' : 'border-ctp-surface1'
+          }`}
           onClick={() => preset(p.d, p.g)}
         >
           {p.id}

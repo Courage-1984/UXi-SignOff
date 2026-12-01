@@ -1,5 +1,7 @@
 import type { BrandConfig } from '../../types/brand'
 import type { SignatureFormState } from '../../types/signature'
+import { logoSizeFor } from '../../config/applyTemplatePreset'
+import { showsHeadshotControls } from '../../config/templateCapabilities'
 import { BuilderSection } from './BuilderSection'
 
 interface Props {
@@ -18,7 +20,13 @@ export function LogoControls({ brand, state, onChange }: Props) {
           <select
             className="mt-1 w-full rounded-md border border-ctp-surface1 bg-ctp-mantle px-2 py-1 text-sm"
             value={state.logoId}
-            onChange={(e) => onChange({ ...state, logoId: e.target.value })}
+            onChange={(e) =>
+              onChange({
+                ...state,
+                logoId: e.target.value,
+                logoRender: { ...state.logoRender, ...logoSizeFor(brand, e.target.value, state.templateId) },
+              })
+            }
           >
             {brand.logos.map((l) => (
               <option key={l.id} value={l.id}>
@@ -66,6 +74,26 @@ export function LogoControls({ brand, state, onChange }: Props) {
           />
         </label>
         <label className="block text-xs text-ctp-subtext0">
+          Max height: {state.logoRender.maxHeightPx}px
+          <input
+            type="range"
+            min={30}
+            max={160}
+            value={state.logoRender.maxHeightPx}
+            disabled={Boolean(state.logoRender.customImageUrl.trim())}
+            onChange={(e) =>
+              onChange({
+                ...state,
+                logoRender: { ...state.logoRender, maxHeightPx: Number(e.target.value) },
+              })
+            }
+            className="w-full disabled:opacity-40"
+          />
+        </label>
+        <p className="text-xs text-ctp-subtext0">
+          A brand logo keeps its shape and fits inside both limits. A custom URL uses the width only.
+        </p>
+        <label className="block text-xs text-ctp-subtext0">
           Dark mode backing
           <select
             className="mt-1 w-full rounded-md border border-ctp-surface1 bg-ctp-mantle px-2 py-1 text-sm"
@@ -86,7 +114,7 @@ export function LogoControls({ brand, state, onChange }: Props) {
             <option value="rounded-box">Rounded box</option>
           </select>
         </label>
-        {(state.templateId === 'dual-visual' || state.templateId === 'headshot-affiliate') && (
+        {showsHeadshotControls(state.templateId) && (
           <>
             <label className="flex items-center gap-2 text-sm text-ctp-text">
               <input
@@ -98,6 +126,7 @@ export function LogoControls({ brand, state, onChange }: Props) {
             </label>
             <input
               className="w-full rounded-md border border-ctp-surface1 bg-ctp-mantle px-2 py-1 text-sm"
+              aria-label="Headshot image URL"
               placeholder="/assets/qa/headshot-square.png"
               value={state.headshot.url}
               onChange={(e) => onChange({ ...state, headshot: { ...state.headshot, url: e.target.value } })}
@@ -114,9 +143,9 @@ export function LogoControls({ brand, state, onChange }: Props) {
             <p className="mt-1 text-xs text-ctp-subtext0">Use path under /assets/… or https://…. GIFs supported.</p>
           </>
         )}
-        {logo && (
+        {logo && !state.logoRender.customImageUrl.trim() && (
           <p className="text-xs text-ctp-subtext0">
-            Natural: {logo.naturalWidth}×{logo.naturalHeight}px — display capped by slider.
+            Source image: {logo.naturalWidth}×{logo.naturalHeight}px.
           </p>
         )}
       </div>

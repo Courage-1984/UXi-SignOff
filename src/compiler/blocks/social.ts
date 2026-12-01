@@ -83,7 +83,7 @@ export function renderSocialBlock(ctx: CompileContext): string {
         return i < entries.length - 1 ? `${bit}${sep}` : bit
       })
       .join('')
-    return `${presentationTable()}<tr><td align="${alignAttr(layout.align)}" style="${inlineStyle({
+    return `${presentationTable('width="100%"')}<tr><td align="${alignAttr(layout.align)}" style="${inlineStyle({
       padding: `${padTop}px 0 0 0`,
       'font-family': ctx.fontFamily,
       'font-size': '12px',
@@ -101,8 +101,8 @@ export function renderSocialBlock(ctx: CompileContext): string {
         return `<tr><td style="${inlineStyle({ padding: '2px 0' })}"><a href="${escapeHtml(href)}" style="${linkStyle}">${inner}</a></td></tr>`
       })
       .join('')
-    return `${presentationTable('align="' + alignAttr(layout.align) + '"')}<tr><td style="${inlineStyle({ padding: `${padTop}px 0 0 0` })}">
-      ${presentationTable()}${rows}</table></td></tr></table>`
+    return `${presentationTable('width="100%"')}<tr><td align="${alignAttr(layout.align)}" style="${inlineStyle({ padding: `${padTop}px 0 0 0` })}">
+      ${presentationTable('align="' + alignAttr(layout.align) + '"')}${rows}</table></td></tr></table>`
   }
 
   const cells = entries
@@ -120,7 +120,7 @@ export function renderSocialBlock(ctx: CompileContext): string {
     })
     .join('')
 
-  return `${presentationTable()}<tr><td align="${alignAttr(layout.align)}" style="${inlineStyle({ padding: `${padTop}px 0 0 0` })}">
+  return `${presentationTable('width="100%"')}<tr><td align="${alignAttr(layout.align)}" style="${inlineStyle({ padding: `${padTop}px 0 0 0` })}">
     ${presentationTable('align="' + alignAttr(layout.align) + '"')}<tr>${cells}</tr></table>
   </td></tr></table>`
 }

@@ -2,7 +2,7 @@ import type { CompileContext } from '../context'
 import { renderCustomFieldRows } from './customFields'
 import { contactLinkStyle, plainTextSpan } from '../utils/autolink'
 import { escapeHtml, inlineStyle, presentationTable } from '../utils/html'
-import { normalizeHref, normalizeTelHref, resolveDecorationUrl } from '../utils/urls'
+import { normalizeDisplayUrl, normalizeHref, normalizeTelHref, resolveDecorationUrl } from '../utils/urls'
 
 function densityMetrics(ctx: CompileContext) {
   const rowPad =
@@ -149,10 +149,12 @@ export function renderIdentityBlock(ctx: CompileContext): string {
   }
 
   if (ctx.state.templateId === 'modern-minimal') {
+    const link = (href: string, text: string) =>
+      `<a href="${escapeHtml(href)}" style="color: ${muted}; text-decoration: none">${escapeHtml(text)}</a>`
     const parts: string[] = []
-    if (identity.mobile) parts.push(identity.mobile)
-    if (identity.email) parts.push(identity.email)
-    if (identity.website) parts.push(identity.website.replace(/^https?:\/\//, ''))
+    if (identity.mobile) parts.push(link(normalizeTelHref(identity.mobile), identity.mobile))
+    if (identity.email) parts.push(link(`mailto:${identity.email}`, identity.email))
+    if (identity.website) parts.push(link(normalizeHref(identity.website), normalizeDisplayUrl(identity.website)))
     if (parts.length) {
       rows.push(
         `<tr><td style="${inlineStyle({
@@ -161,7 +163,7 @@ export function renderIdentityBlock(ctx: CompileContext): string {
           'line-height': lineHeight,
           color: muted,
           padding: rowPad,
-        })}">${escapeHtml(parts.join(' | '))}</td></tr>`,
+        })}">${parts.join(' | ')}</td></tr>`,
       )
     }
   } else if (prefixMode) {
@@ -248,24 +250,15 @@ export function renderIdentityBlock(ctx: CompileContext): string {
         ),
       )
     }
-    if (panel && identity.email) {
-      rows.push(
-        contactLine(
-          '',
-          identity.email,
-          `<a href="mailto:${escapeHtml(identity.email)}" style="${linkStyle}"><span style="${linkStyle}">${escapeHtml(identity.email)}</span></a>`,
-          ctx,
-          { primary },
-        ),
-      )
-    }
   }
 
   if (identity.address && !promo) {
     rows.push(contactLine('', identity.address, plainTextSpan(identity.address, { ...palette, textMuted: muted }, fontFamily), ctx, { primary }))
   }
 
-  rows.push(renderCustomFieldRows(ctx))
+  rows.push(
+    renderCustomFieldRows(panel ? { ...ctx, palette: { ...palette, textPrimary: '#ffffff', textMuted: muted } } : ctx),
+  )
   const filtered = rows.filter(Boolean).join('')
   if (!filtered) return ''
 

@@ -19,7 +19,6 @@ const baseSpacing = (overrides?: Partial<SpacingSettings>): SpacingSettings => (
     visible: true,
     thicknessPx: 3,
     style: 'solid',
-    orientation: 'vertical',
   },
   ...overrides,
 })
@@ -58,7 +57,7 @@ export type TemplatePreset = {
 export const TEMPLATE_LAYOUT_PRESETS: Record<TemplateId, TemplatePreset> = {
   'classic-split': {
     layout: { primaryFlow: 'row', blockAlign: 'top' },
-    spacing: baseSpacing({ divider: { visible: true, thicknessPx: 3, style: 'solid', orientation: 'vertical' } }),
+    spacing: baseSpacing({ divider: { visible: true, thicknessPx: 3, style: 'solid' } }),
     blocks: { ...STANDARD_BLOCKS },
     headshot: { enabled: false },
     banner: 'off',
@@ -66,7 +65,7 @@ export const TEMPLATE_LAYOUT_PRESETS: Record<TemplateId, TemplatePreset> = {
   'compact-stacked': {
     layout: { primaryFlow: 'column', blockAlign: 'top' },
     spacing: baseSpacing({
-      divider: { visible: true, thicknessPx: 2, style: 'solid', orientation: 'horizontal' },
+      divider: { visible: true, thicknessPx: 2, style: 'solid' },
     }),
     blocks: { ...STANDARD_BLOCKS },
     headshot: { enabled: false },
@@ -76,7 +75,7 @@ export const TEMPLATE_LAYOUT_PRESETS: Record<TemplateId, TemplatePreset> = {
     layout: { primaryFlow: 'column', blockAlign: 'top' },
     spacing: baseSpacing({
       blockGapPx: 10,
-      divider: { visible: false, thicknessPx: 0, style: 'solid', orientation: 'horizontal' },
+      divider: { visible: false, thicknessPx: 0, style: 'solid' },
     }),
     blocks: { ...STANDARD_BLOCKS },
     headshot: { enabled: false },
@@ -89,7 +88,7 @@ export const TEMPLATE_LAYOUT_PRESETS: Record<TemplateId, TemplatePreset> = {
       columnGapPx: 8,
       blockGapPx: 4,
       density: 'tight',
-      divider: { visible: false, thicknessPx: 0, style: 'solid', orientation: 'horizontal' },
+      divider: { visible: false, thicknessPx: 0, style: 'solid' },
     }),
     blocks: { ...STANDARD_BLOCKS },
     headshot: { enabled: false },
@@ -99,7 +98,8 @@ export const TEMPLATE_LAYOUT_PRESETS: Record<TemplateId, TemplatePreset> = {
   'accent-sidebar': {
     layout: { primaryFlow: 'row', blockAlign: 'top' },
     spacing: baseSpacing({
-      divider: { visible: true, thicknessPx: 4, style: 'solid', orientation: 'vertical' },
+      // the accent strip is the divider; a second one would draw two bars
+      divider: { visible: false, thicknessPx: 4, style: 'solid' },
     }),
     blocks: { ...STANDARD_BLOCKS },
     headshot: { enabled: false },
@@ -109,7 +109,7 @@ export const TEMPLATE_LAYOUT_PRESETS: Record<TemplateId, TemplatePreset> = {
     layout: { primaryFlow: 'column', blockAlign: 'top' },
     spacing: baseSpacing({
       blockGapPx: 12,
-      divider: { visible: false, thicknessPx: 0, style: 'solid', orientation: 'horizontal' },
+      divider: { visible: false, thicknessPx: 0, style: 'solid' },
     }),
     blocks: { ...STANDARD_BLOCKS },
     headshot: { enabled: false },
@@ -117,7 +117,7 @@ export const TEMPLATE_LAYOUT_PRESETS: Record<TemplateId, TemplatePreset> = {
   },
   'dual-visual': {
     layout: { primaryFlow: 'row', blockAlign: 'middle' },
-    spacing: baseSpacing({ columnGapPx: 12, divider: { visible: false, thicknessPx: 0, style: 'solid', orientation: 'vertical' } }),
+    spacing: baseSpacing({ columnGapPx: 12, divider: { visible: false, thicknessPx: 0, style: 'solid' } }),
     blocks: { ...STANDARD_BLOCKS },
     headshot: { enabled: true, sizePx: 72 },
     banner: 'off',
@@ -125,7 +125,7 @@ export const TEMPLATE_LAYOUT_PRESETS: Record<TemplateId, TemplatePreset> = {
   'panel-split': {
     layout: { primaryFlow: 'row', blockAlign: 'top' },
     spacing: baseSpacing({
-      divider: { visible: false, thicknessPx: 0, style: 'solid', orientation: 'vertical' },
+      divider: { visible: false, thicknessPx: 0, style: 'solid' },
     }),
     blocks: { identity: true, cta: false, social: false, banner: false, legal: false },
     headshot: { enabled: false },
@@ -135,7 +135,7 @@ export const TEMPLATE_LAYOUT_PRESETS: Record<TemplateId, TemplatePreset> = {
     layout: { primaryFlow: 'row', blockAlign: 'top' },
     spacing: baseSpacing({
       blockGapPx: 10,
-      divider: { visible: false, thicknessPx: 0, style: 'solid', orientation: 'horizontal' },
+      divider: { visible: false, thicknessPx: 0, style: 'solid' },
     }),
     blocks: { identity: true, cta: false, social: true, banner: true, legal: false },
     headshot: { enabled: true, sizePx: 72 },
@@ -146,7 +146,7 @@ export const TEMPLATE_LAYOUT_PRESETS: Record<TemplateId, TemplatePreset> = {
     layout: { primaryFlow: 'column', blockAlign: 'top' },
     spacing: baseSpacing({
       blockGapPx: 12,
-      divider: { visible: false, thicknessPx: 0, style: 'solid', orientation: 'horizontal' },
+      divider: { visible: false, thicknessPx: 0, style: 'solid' },
     }),
     blocks: { identity: true, cta: false, social: false, banner: true, legal: true },
     headshot: { enabled: false },
@@ -158,7 +158,7 @@ export const TEMPLATE_LAYOUT_PRESETS: Record<TemplateId, TemplatePreset> = {
     spacing: baseSpacing({
       blockGapPx: 8,
       density: 'tight',
-      divider: { visible: false, thicknessPx: 0, style: 'solid', orientation: 'horizontal' },
+      divider: { visible: false, thicknessPx: 0, style: 'solid' },
     }),
     blocks: { identity: true, cta: false, social: false, banner: true, legal: true },
     headshot: { enabled: false },
@@ -169,7 +169,7 @@ export const TEMPLATE_LAYOUT_PRESETS: Record<TemplateId, TemplatePreset> = {
     layout: { primaryFlow: 'row', blockAlign: 'top' },
     spacing: baseSpacing({
       blockGapPx: 8,
-      divider: { visible: false, thicknessPx: 0, style: 'solid', orientation: 'horizontal' },
+      divider: { visible: false, thicknessPx: 0, style: 'solid' },
     }),
     blocks: { identity: true, cta: false, social: true, banner: false, legal: false },
     headshot: { enabled: false },

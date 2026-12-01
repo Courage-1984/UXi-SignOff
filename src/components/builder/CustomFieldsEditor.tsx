@@ -50,10 +50,10 @@ export function CustomFieldsEditor({ state, onChange }: Props) {
         {fields.map((f) => (
           <div key={f.id} className="rounded border border-ctp-surface0 p-2">
             <FieldRow>
-              <button type="button" className="text-xs" onClick={() => move(f.id, -1)}>
+              <button type="button" aria-label="Move field up" disabled={f === fields[0]} className="px-1 text-xs disabled:opacity-30" onClick={() => move(f.id, -1)}>
                 ↑
               </button>
-              <button type="button" className="text-xs" onClick={() => move(f.id, 1)}>
+              <button type="button" aria-label="Move field down" disabled={f === fields[fields.length - 1]} className="px-1 text-xs disabled:opacity-30" onClick={() => move(f.id, 1)}>
                 ↓
               </button>
               <label className="flex items-center gap-1 text-xs text-ctp-text">
@@ -64,16 +64,16 @@ export function CustomFieldsEditor({ state, onChange }: Props) {
                 Remove
               </button>
             </FieldRow>
-            <input className={`${inputClass} mt-1`} placeholder="Label" value={f.label} onChange={(e) => update(f.id, { label: e.target.value })} />
-            <input className={`${inputClass} mt-1`} placeholder="Value" value={f.value} onChange={(e) => update(f.id, { value: e.target.value })} />
-            <select className={`${inputClass} mt-1`} value={f.type} onChange={(e) => update(f.id, { type: e.target.value as CustomField['type'] })}>
+            <input className={`${inputClass} mt-1`} placeholder="Label" aria-label="Field label" value={f.label} onChange={(e) => update(f.id, { label: e.target.value })} />
+            <input className={`${inputClass} mt-1`} placeholder="Value" aria-label="Field value" value={f.value} onChange={(e) => update(f.id, { value: e.target.value })} />
+            <select className={`${inputClass} mt-1`} aria-label="Field type" value={f.type} onChange={(e) => update(f.id, { type: e.target.value as CustomField['type'] })}>
               <option value="text">Text</option>
               <option value="url">URL</option>
               <option value="phone">Phone</option>
               <option value="email">Email</option>
             </select>
             {f.type === 'url' && (
-              <input className={`${inputClass} mt-1`} placeholder="Custom href" value={f.href ?? ''} onChange={(e) => update(f.id, { href: e.target.value })} />
+              <input className={`${inputClass} mt-1`} placeholder="Link URL (defaults to the value)" aria-label="Field link URL" value={f.href ?? ''} onChange={(e) => update(f.id, { href: e.target.value })} />
             )}
           </div>
         ))}

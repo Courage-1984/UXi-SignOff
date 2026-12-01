@@ -8,6 +8,18 @@ import {
   getTemplatePreset,
 } from './templatePresets'
 
+const DEFAULT_LOGO_MAX_HEIGHT = 80
+
+/** Size caps for a logo in a layout. Tall and square logos need more height than the usual 80px. */
+export function logoSizeFor(brand: BrandConfig, logoId: string, templateId: TemplateId) {
+  const logo = brand.logos.find((l) => l.id === logoId) ?? brand.logos[0]
+  const preset = getTemplatePreset(templateId)
+  return {
+    maxWidthPx: preset.logoRender?.maxWidthPx ?? logo?.width ?? 140,
+    maxHeightPx: preset.logoRender?.maxHeightPx ?? Math.max(DEFAULT_LOGO_MAX_HEIGHT, logo?.height ?? 0),
+  }
+}
+
 export function applyStructuralPreset(
   state: SignatureFormState,
   brand: BrandConfig,
@@ -55,17 +67,10 @@ export function applyStructuralPreset(
     showDivider: preset.legal?.showDivider ?? false,
   }
 
-  const logoConfig = brand.logos.find((l) => l.id === state.logoId) ?? brand.logos[0]
-  const templateLogoDefaults = {
-    maxWidthPx: logoConfig?.width ?? 140,
-    maxHeightPx: 80,
-    backingMode: 'brand-default' as const,
-  }
   const logoRender = {
     ...state.logoRender,
-    maxWidthPx: preset.logoRender?.maxWidthPx ?? templateLogoDefaults.maxWidthPx,
-    maxHeightPx: preset.logoRender?.maxHeightPx ?? templateLogoDefaults.maxHeightPx,
-    backingMode: preset.logoRender?.backingMode ?? templateLogoDefaults.backingMode,
+    ...logoSizeFor(brand, state.logoId, templateId),
+    backingMode: preset.logoRender?.backingMode ?? ('brand-default' as const),
   }
 
   return {

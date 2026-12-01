@@ -53,7 +53,7 @@ export function renderBannerBlock(ctx: CompileContext): string {
     })
   }
 
-  return `${presentationTable()}<tr><td style="${inlineStyle({ padding: '12px 0 0 0' })}">
+  return `${presentationTable()}<tr><td style="${inlineStyle({ padding: `${ctx.state.spacing.blockGapPx}px 0 0 0` })}">
   <a href="${escapeHtml(href)}">
     <img src="${escapeHtml(src)}" width="${width}"${heightAttr} alt="${escapeHtml(alt)}" style="${imgStyle}" />
   </a>

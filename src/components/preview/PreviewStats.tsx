@@ -1,31 +1,32 @@
-import type { SignatureFormState } from '../../types/signature'
+const GMAIL_SIGNATURE_LIMIT = 10_000
 
 interface Props {
   html: string
-  state?: SignatureFormState
+  warnings: string[]
 }
 
-export function PreviewStats({ html }: Props) {
-  const bytes = new TextEncoder().encode(html).length
-  const color =
-    bytes > 10000 ? 'text-ctp-red' : bytes > 7500 ? 'text-ctp-yellow' : 'text-ctp-green'
-  const warnings: string[] = []
-  if (/localhost|127\.0\.0\.1/i.test(html)) warnings.push('Images may use localhost — copy from deployed HTTPS URL for real email.')
-  const urls = [...html.matchAll(/href="([^"]+)"/g)].map((m) => m[1])
-  if (urls.some((u) => u && !u.startsWith('mailto:') && !u.startsWith('tel:') && !/^https?:\/\//i.test(u)))
-    warnings.push('Some links may be missing https://')
+export function PreviewStats({ html, warnings }: Props) {
+  const length = html.length
+  const over = length > GMAIL_SIGNATURE_LIMIT
+  const color = over ? 'text-ctp-red' : length > GMAIL_SIGNATURE_LIMIT * 0.9 ? 'text-ctp-yellow' : 'text-ctp-green'
 
   return (
-    <div className="mb-2 rounded-lg border border-gray-200 bg-white p-2 text-xs text-gray-700">
+    <div className="mb-2 rounded-lg border border-ctp-surface0 bg-ctp-mantle p-2 text-xs text-ctp-text">
       <p>
-        HTML size: <span className={`font-medium ${color}`}>{bytes.toLocaleString()}</span> bytes
-        {bytes > 10000 && ' — Gmail signature limit risk (10KB)'}
+        HTML size: <span className={`font-medium ${color}`}>{length.toLocaleString('en-US')}</span> of{' '}
+        {GMAIL_SIGNATURE_LIMIT.toLocaleString('en-US')} characters (Gmail signature limit)
+        {over && '. Too long for Gmail settings.'}
       </p>
-      {warnings.map((w) => (
-        <p key={w} className="mt-1 text-amber-700">
-          {w}
-        </p>
-      ))}
+      {warnings.length > 0 && (
+        <div className="mt-1">
+          <p className="font-medium">Check before copying:</p>
+          <ul className="list-inside list-disc text-ctp-subtext1">
+            {warnings.map((w) => (
+              <li key={w}>{w}</li>
+            ))}
+          </ul>
+        </div>
+      )}
     </div>
   )
 }

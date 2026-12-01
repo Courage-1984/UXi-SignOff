@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { X } from 'lucide-react'
 
 interface PasteGuideModalProps {
@@ -9,30 +9,45 @@ interface PasteGuideModalProps {
 const TABS = ['Gmail', 'Outlook New/Web', 'Outlook Classic', 'Apple Mail', 'Mobile'] as const
 
 const STEPS: Record<(typeof TABS)[number], string[]> = {
-  Gmail: ['Settings → See all settings → General → Signature.', 'Create or edit a signature.', 'Click Copy Signature in UXi SignOff, then paste (Ctrl+V).', 'Save changes.'],
-  'Outlook New/Web': ['Settings → Mail → Compose and reply → Email signature.', 'Paste with Copy Signature (recommended).', 'Save and send a test email.'],
+  Gmail: ['Settings → See all settings → General → Signature.', 'Create or edit a signature.', 'Click Copy in UXi SignOff, then paste (Ctrl+V).', 'Save changes.'],
+  'Outlook New/Web': ['Settings → Mail → Compose and reply → Email signature.', 'Click Copy in UXi SignOff, then paste.', 'Save and send a test email.'],
   'Outlook Classic': ['File → Options → Mail → Signatures.', 'Paste rich signature into the editor.', 'Verify images load from HTTPS URLs.'],
-  'Apple Mail': ['Prefer Copy Raw HTML for Preferences → Signatures, or paste rich from Outlook Web first.', 'Uncheck “Always match my default message font” if formatting breaks.'],
+  'Apple Mail': ['Use the HTML button for Preferences → Signatures, or paste with Copy from Outlook Web first.', 'Uncheck “Always match my default message font” if formatting breaks.'],
   Mobile: ['Copy on desktop, email the signature to your phone, or use Gmail app signature settings.', 'Keep logos under size limits for mobile clients.'],
 }
 
 export function PasteGuideModal({ open, onClose }: PasteGuideModalProps) {
   const [tab, setTab] = useState<(typeof TABS)[number]>('Gmail')
+  const dialogRef = useRef<HTMLDialogElement>(null)
+
+  useEffect(() => {
+    const dialog = dialogRef.current
+    if (open && dialog && !dialog.open) dialog.showModal()
+  }, [open])
+
   if (!open) return null
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ctp-overlay p-4">
+    <dialog
+      ref={dialogRef}
+      aria-labelledby="paste-guide-title"
+      onClose={onClose}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose()
+      }}
+      className="m-auto w-[calc(100%-2rem)] max-w-2xl bg-transparent p-0 backdrop:bg-ctp-overlay"
+    >
       <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl border border-ctp-surface0 bg-ctp-mantle p-6 shadow-xl">
         <div className="mb-4 flex justify-between gap-4">
-          <h2 className="text-lg font-semibold text-ctp-text">How to paste your signature</h2>
+          <h2 id="paste-guide-title" className="text-lg font-semibold text-ctp-text">How to paste your signature</h2>
           <button type="button" onClick={onClose} className="rounded p-1 text-ctp-subtext0" aria-label="Close"><X size={20} /></button>
         </div>
         <div className="mb-4 grid gap-3 sm:grid-cols-2">
           <div className="rounded-lg border border-ctp-green/40 bg-ctp-base p-3 text-sm">
-            <h3 className="font-semibold text-ctp-text">Copy Signature (95% of users)</h3>
+            <h3 className="font-semibold text-ctp-text">Copy (most people)</h3>
             <p className="mt-1 text-ctp-subtext0">Copies rendered HTML for Gmail, Outlook Web, New Outlook, and Classic Outlook desktop (Ctrl+V / Cmd+V).</p>
           </div>
           <div className="rounded-lg border border-ctp-yellow/40 bg-ctp-base p-3 text-sm">
-            <h3 className="font-semibold text-ctp-text">Copy Raw HTML (IT / CRM)</h3>
+            <h3 className="font-semibold text-ctp-text">HTML (IT / CRM)</h3>
             <p className="mt-1 text-ctp-subtext0">Source code for Apple Mail .mailsignature, Thunderbird HTML mode, HubSpot/Zoho, or M365 rules — do not paste raw into Gmail.</p>
           </div>
         </div>
@@ -43,6 +58,6 @@ export function PasteGuideModal({ open, onClose }: PasteGuideModalProps) {
         </div>
         <ol className="list-inside list-decimal space-y-1 text-sm text-ctp-subtext1">{STEPS[tab].map((s) => <li key={s}>{s}</li>)}</ol>
       </div>
-    </div>
+    </dialog>
   )
 }

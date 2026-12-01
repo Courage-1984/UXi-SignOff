@@ -40,6 +40,7 @@ export function LegalEditor({ brand, state, onChange }: Props) {
         <textarea
           className={`${inputClass} min-h-[80px]`}
           disabled={locked}
+          aria-label="Disclaimer text"
           value={state.legal.text}
           onChange={(e) => setLegal({ text: e.target.value })}
         />

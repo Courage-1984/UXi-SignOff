@@ -16,7 +16,7 @@ const SCALE = INNER / 24
 const OFFSET = (SIZE - INNER) / 2
 const MONOCHROME = '5C6370'
 
-/** @type {Record<string, { hex: string, path: string }>} */
+/** @type {Record<string, { hex: string, path: string, stroke?: boolean }>} */
 const ICONS = {
   linkedin: {
     hex: '0A66C2',
@@ -28,7 +28,12 @@ const ICONS = {
   x: pick(SimpleIcons.siX),
   youtube: pick(SimpleIcons.siYoutube),
   tiktok: pick(SimpleIcons.siTiktok),
-  website: pick(SimpleIcons.siGoogleearth),
+  // A plain globe: this links to the person's website, not to any particular brand.
+  website: {
+    hex: '3B5BA5',
+    stroke: true,
+    path: 'M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20ZM2 12h20M12 2c3 2.7 4.5 6 4.5 10S15 19.3 12 22M12 2C9 4.7 7.5 8 7.5 12S9 19.3 12 22',
+  },
 }
 
 /** @param {import('simple-icons').SimpleIcon | undefined} icon */
@@ -37,10 +42,13 @@ function pick(icon) {
   return { hex: icon.hex, path: icon.path }
 }
 
-function svgMarkup(path, fill) {
+function svgMarkup(path, colour, stroke) {
+  const paint = stroke
+    ? `fill="none" stroke="${colour}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"`
+    : `fill="${colour}"`
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${SIZE}" height="${SIZE}" viewBox="0 0 ${SIZE} ${SIZE}">
   <g transform="translate(${OFFSET},${OFFSET}) scale(${SCALE})">
-    <path d="${path}" fill="${fill}"/>
+    <path d="${path}" ${paint}/>
   </g>
 </svg>`
 }
@@ -55,7 +63,7 @@ for (const variant of ['brand', 'monochrome']) {
   await mkdir(dir, { recursive: true })
   for (const [name, icon] of Object.entries(ICONS)) {
     const fill = variant === 'monochrome' ? `#${MONOCHROME}` : `#${icon.hex}`
-    await writeFile(join(dir, `${name}.png`), toPng(svgMarkup(icon.path, fill)))
+    await writeFile(join(dir, `${name}.png`), toPng(svgMarkup(icon.path, fill, icon.stroke)))
   }
 }
 

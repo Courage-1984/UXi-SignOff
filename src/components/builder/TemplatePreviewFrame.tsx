@@ -1,9 +1,10 @@
 import { useMemo } from 'react'
 import type { SignatureFormState, TemplateId } from '../../types/signature'
+import { useElementWidth } from '../../hooks/useElementWidth'
+import { SIGNATURE_WIDTH_PX } from '../../lib/previewScale'
 import { getTemplatePreviewHtml, type TemplatePreviewBrandContext } from '../../lib/templatePreview'
 
-const PREVIEW_SCALE = 0.36
-const SIGNATURE_WIDTH_PX = 600
+const INSET_PX = 8
 
 interface TemplatePreviewFrameProps {
   templateId: TemplateId
@@ -21,8 +22,13 @@ export function TemplatePreviewFrame({ templateId, label, brandContext }: Templa
     [templateId, brandContext.brandId, brandContext.logoId, paletteKey(brandContext.paletteOverride)],
   )
 
+  // Scale the 600px signature to the card, so its right-hand side is never cut off.
+  const [frameRef, frameWidth] = useElementWidth<HTMLDivElement>()
+  const scale = Math.max(0, frameWidth - INSET_PX * 2) / SIGNATURE_WIDTH_PX
+
   return (
     <div
+      ref={frameRef}
       className="relative h-32 overflow-hidden border-b border-ctp-surface0 bg-[#eceff4]"
       aria-hidden
     >
@@ -30,7 +36,7 @@ export function TemplatePreviewFrame({ templateId, label, brandContext }: Templa
         className="pointer-events-none absolute left-2 top-2 bg-white shadow-sm"
         style={{
           width: SIGNATURE_WIDTH_PX,
-          transform: `scale(${PREVIEW_SCALE})`,
+          transform: `scale(${scale})`,
           transformOrigin: 'top left',
         }}
         dangerouslySetInnerHTML={{ __html: html }}

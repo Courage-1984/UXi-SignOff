@@ -1,7 +1,6 @@
 import { createDefaultState, NO_BANNER_ID } from '../config/defaults'
-import { normalizeSocialIconVariant } from '../config/socialIconVariants'
 import { getBrandById } from '../config/brands'
-import { getTemplatePreset, isKnownTemplateId } from '../config/templatePresets'
+import { sanitizeState } from './sanitizeState'
 import type { SignatureFormState, TemplateId } from '../types/signature'
 
 const STORAGE_KEY = 'uxi-signoff-v2'
@@ -50,44 +49,16 @@ function migrateV1(raw: Record<string, unknown>): SignatureFormState | null {
   }
 }
 
-function hydratePartial(saved: Partial<SignatureFormState>, brandId: string): SignatureFormState {
-  const brand = getBrandById(brandId)
-  if (!brand) throw new Error('unknown brand')
-  const rawTemplate = (saved.templateId as string) ?? 'classic-split'
-  const templateId: TemplateId = isKnownTemplateId(rawTemplate) ? rawTemplate : 'classic-split'
-  const base = createDefaultState(brand, templateId)
-  const preset = getTemplatePreset(templateId)
-  return {
-    ...base,
-    ...saved,
-    layout: { ...preset.layout, ...saved.layout },
-    spacing: { ...base.spacing, ...saved.spacing, divider: { ...base.spacing.divider, ...saved.spacing?.divider } },
-    social: {
-      ...base.social,
-      ...saved.social,
-      iconVariant: normalizeSocialIconVariant(saved.social?.iconVariant ?? base.social.iconVariant),
-      layout: { ...base.social.layout, ...saved.social?.layout },
-    },
-    cta: { ...base.cta, ...saved.cta, layout: { ...base.cta.layout, ...saved.cta?.layout } },
-    legal: { ...base.legal, ...saved.legal },
-    logoRender: { ...base.logoRender, ...saved.logoRender },
-    headshot: { ...base.headshot, ...saved.headshot },
-    banner: { ...base.banner, ...saved.banner },
-    customFields: saved.customFields ?? [],
-    blocks: saved.blocks ?? base.blocks,
-  }
-}
-
 export function loadPersistedState(): SignatureFormState | null {
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
     if (raw) {
-      const parsed = JSON.parse(raw) as Partial<SignatureFormState>
-      if (parsed.brandId) return hydratePartial(parsed, parsed.brandId)
+      const restored = sanitizeState(JSON.parse(raw))
+      if (restored) return restored
     }
     const legacy = localStorage.getItem(LEGACY_KEY)
     if (legacy) {
-      const migrated = migrateV1(JSON.parse(legacy) as Record<string, unknown>)
+      const migrated = sanitizeState(migrateV1(JSON.parse(legacy) as Record<string, unknown>))
       if (migrated) {
         savePersistedState(migrated)
         return migrated
