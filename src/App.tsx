@@ -144,7 +144,7 @@ function App() {
       </header>
 
       <main className="grid gap-3 p-3 lg:grid-cols-2 lg:gap-4 lg:p-4 lg:min-h-0 lg:flex-1 lg:overflow-hidden">
-        <section className="space-y-2 rounded-xl border border-ctp-surface0 bg-ctp-mantle p-2 shadow-sm lg:min-h-0 lg:overflow-y-auto lg:p-3">
+        <section className="space-y-2 rounded-xl border border-ctp-surface0 bg-ctp-mantle p-2 shadow-sm lg:relative lg:min-h-0 lg:overflow-y-auto lg:p-3">
           <BuilderSectionsProvider>
           <BuilderPanelToolbar />
           <BrandSelector brandId={state.brandId} onChange={onBrandChange} />
@@ -160,7 +160,7 @@ function App() {
           </BuilderSectionsProvider>
         </section>
 
-        <section className="lg:min-h-0 lg:overflow-y-auto">
+        <section className="lg:relative lg:min-h-0 lg:overflow-y-auto lg:pr-1">
           <h2 className="mb-2 text-xs font-medium uppercase tracking-wide text-ctp-subtext0">Live preview</h2>
           <PreviewStats html={compiled.html} state={state} />
           <PreviewPanel

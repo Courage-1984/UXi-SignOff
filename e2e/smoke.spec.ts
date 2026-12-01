@@ -58,3 +58,11 @@ test('custom gif banner in compiled output', async ({ page, context }) => {
   const clip = await page.evaluate(() => navigator.clipboard.readText())
   expect(clip).toContain('promo.gif')
 })
+
+test('desktop page never scrolls; only the builder panel does', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 700 })
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Expand all' }).click()
+  const overflow = () => page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight)
+  await expect.poll(overflow).toBe(0)
+})
