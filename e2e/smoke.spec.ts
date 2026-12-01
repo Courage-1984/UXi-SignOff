@@ -32,7 +32,8 @@ test('collapse all and expand all builder sections', async ({ page }) => {
   await expect(layout).toHaveAttribute('open', '')
 })
 
-test('headshot alt appears in raw html copy flow', async ({ page, context }) => {
+test('headshot alt appears in raw html copy flow', async ({ page, context, browserName }) => {
+  test.skip(browserName !== 'chromium', 'reading the clipboard needs Chromium')
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await page.goto('/')
   await page.getByText('Dual Visual', { exact: true }).click()
@@ -44,7 +45,8 @@ test('headshot alt appears in raw html copy flow', async ({ page, context }) => 
   expect(clip).toContain('alt="E2E Headshot Alt"')
 })
 
-test('custom gif banner in compiled output', async ({ page, context }) => {
+test('custom gif banner in compiled output', async ({ page, context, browserName }) => {
+  test.skip(browserName !== 'chromium', 'reading the clipboard needs Chromium')
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
   await page.goto('/')
   await page.getByText('Logo + Promo Stack', { exact: true }).click()
