@@ -32,7 +32,7 @@ export function ContentEditor({ brand, state, onChange }: ContentEditorProps) {
         {hidden.length > 0 && (
           <p className="mb-2 text-xs text-ctp-subtext0">This layout does not show: {hidden.join(', ')}.</p>
         )}
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid gap-3 @sm:grid-cols-2">
           <Field label="Full name" value={state.identity.fullName} onChange={(v) => setIdentity('fullName', v)} />
           <Field label="Job title" value={state.identity.jobTitle} onChange={(v) => setIdentity('jobTitle', v)} />
           <Field label="Department" value={state.identity.department} onChange={(v) => setIdentity('department', v)} />
@@ -53,7 +53,7 @@ export function ContentEditor({ brand, state, onChange }: ContentEditorProps) {
           />
           Show in signature
         </label>
-        <div className="mb-3 grid gap-2 sm:grid-cols-2">
+        <div className="mb-3 grid gap-2 @sm:grid-cols-2">
           <label className="text-xs text-ctp-subtext0">
             Direction
             <select

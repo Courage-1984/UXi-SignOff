@@ -247,6 +247,9 @@ test('copy buttons put the signature on the clipboard', async ({ page, browserNa
 })
 
 test('warnings clear once the details are real', async ({ page }) => {
+  // the list starts folded on short screens, to leave room for the signature
+  await expect(page.getByText('Placeholder text still in the signature')).toBeHidden()
+  await page.getByText('Check before copying').click()
   await expect(page.getByText('Placeholder text still in the signature')).toBeVisible()
   const identity = section(page, 'Identity & contact')
   await identity.getByLabel('Full name').fill('Zed Person')
@@ -274,7 +277,7 @@ test('undo and redo step by edit, not by keystroke', async ({ page }) => {
   await redo.click()
   await expect(name).toHaveValue('Zed Person')
   // keyboard shortcut outside a text field
-  await page.locator('h2').first().click()
+  await page.locator('header h1').click()
   await page.keyboard.press('Control+z')
   await expect(name).not.toHaveValue('Zed Person')
 })
@@ -430,3 +433,42 @@ for (const width of [360, 390, 768, 1024, 1280, 1366, 1920]) {
     }
   })
 }
+
+// laptop and tablet sizes, as browser viewports (screen minus browser toolbars)
+const FIT_SIZES = [
+  [1920, 960], [1536, 730], [1366, 650], [1280, 600], [1024, 650], [1180, 820], [962, 601],
+  [1024, 1366], [834, 1194], [768, 1024], [600, 960],
+] as const
+
+/** The whole signature is on screen, inside its preview box, with neither the page nor a pane scrolling sideways. */
+const signatureOnScreen = (page: Page) =>
+  signature(page).evaluate((el) => {
+    const box = el.getBoundingClientRect()
+    const pane = el.closest('main > section')!.getBoundingClientRect()
+    const panes = [...document.querySelectorAll('header, main > section')]
+    return (
+      box.top >= pane.top &&
+      box.bottom <= Math.min(pane.bottom, window.innerHeight) + 1 &&
+      box.right <= pane.right + 1 &&
+      panes.every((p) => p.scrollWidth <= p.clientWidth + 1) &&
+      document.documentElement.scrollHeight <= window.innerHeight &&
+      document.documentElement.scrollWidth <= window.innerWidth
+    )
+  })
+
+for (const [width, height] of FIT_SIZES) {
+  test(`whole signature is visible without scrolling at ${width}x${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    for (const card of await page.locator('label:has(input[name=template])').all()) {
+      await card.click()
+      await expect.poll(() => signatureOnScreen(page)).toBe(true)
+    }
+  })
+}
+
+test('preview refits when a tablet is rotated', async ({ page }) => {
+  for (const [width, height] of [[1180, 820], [820, 1180], [1180, 820]] as const) {
+    await page.setViewportSize({ width, height })
+    await expect.poll(() => signatureOnScreen(page)).toBe(true)
+  }
+})

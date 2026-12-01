@@ -71,8 +71,8 @@ function App() {
   }
 
   return (
-    <div className="min-h-screen bg-ctp-base text-ctp-text lg:flex lg:h-screen lg:flex-col lg:overflow-hidden">
-      <header className="flex flex-wrap items-center gap-1 border-b border-ctp-surface0 bg-ctp-mantle px-3 py-2 lg:flex-nowrap lg:shrink-0">
+    <div className="min-h-screen bg-ctp-base text-ctp-text shell:flex shell:h-dvh shell:min-h-0 shell:flex-col shell:overflow-hidden">
+      <header className="flex flex-wrap items-center gap-1 border-b border-ctp-surface0 bg-ctp-mantle px-3 py-2 short:py-1.5 min-[600px]:flex-nowrap shell:shrink-0">
         <div className="flex min-w-0 flex-1 shrink items-center gap-2">
           <img
             src={`${import.meta.env.BASE_URL}assets/uxi-creative-marketing/logo.png`}
@@ -106,7 +106,7 @@ function App() {
             </button>
           </Tooltip>
         </div>
-        <div className="flex w-full shrink-0 flex-wrap items-center justify-end gap-0.5 lg:ml-1 lg:w-auto lg:flex-nowrap xl:border-l xl:border-ctp-surface0 xl:pl-2">
+        <div className="flex w-full shrink-0 flex-wrap items-center justify-end gap-0.5 min-[600px]:ml-1 min-[600px]:w-auto min-[600px]:flex-nowrap xl:border-l xl:border-ctp-surface0 xl:pl-2">
           <TooltipButton
             content="Copy rich HTML signature for pasting into email clients"
             primary
@@ -149,8 +149,8 @@ function App() {
         </div>
       </header>
 
-      <main className="grid grid-cols-1 gap-3 p-3 lg:grid-cols-2 lg:gap-4 lg:p-4 lg:min-h-0 lg:flex-1 lg:overflow-hidden">
-        <section className="space-y-2 rounded-xl border border-ctp-surface0 bg-ctp-mantle p-2 shadow-sm lg:relative lg:min-h-0 lg:overflow-y-auto lg:p-3">
+      <main className="grid grid-cols-1 gap-3 p-3 xl:gap-4 xl:p-4 short:p-2 shell:min-h-0 shell:flex-1 shell:overflow-hidden split:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] split:2xl:grid-cols-2 stack:grid-rows-[minmax(0,11fr)_minmax(0,9fr)]">
+        <section className="@container space-y-2 rounded-xl border border-ctp-surface0 bg-ctp-mantle p-2 shadow-sm shell:relative shell:min-h-0 shell:overflow-y-auto xl:p-3">
           <BuilderSectionsProvider>
           <BuilderPanelToolbar />
           <BrandSelector brandId={state.brandId} onChange={onBrandChange} />
@@ -166,8 +166,8 @@ function App() {
           </BuilderSectionsProvider>
         </section>
 
-        <section className="lg:relative lg:min-h-0 lg:overflow-y-auto lg:pr-1">
-          <h2 className="mb-2 text-xs font-medium uppercase tracking-wide text-ctp-subtext0">Live preview</h2>
+        <section className="shell:relative shell:flex shell:min-h-0 shell:flex-col shell:overflow-y-auto shell:pr-1 stack:order-first">
+          <h2 className="mb-2 text-xs font-medium uppercase tracking-wide text-ctp-subtext0 short:sr-only">Live preview</h2>
           <PreviewStats html={compiled.html} warnings={warnings} />
           <PreviewPanel
             html={compiled.html}

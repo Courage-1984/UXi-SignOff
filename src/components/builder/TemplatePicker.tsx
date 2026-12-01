@@ -59,7 +59,7 @@ function TemplateGrid({
   return (
     <fieldset>
       <legend className="mb-2 text-xs font-medium uppercase tracking-wide text-ctp-subtext0">{legend}</legend>
-      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-2 @xs:grid-cols-2 @xl:grid-cols-3">
         {templates.map((t) => (
           <label
             key={t.id}

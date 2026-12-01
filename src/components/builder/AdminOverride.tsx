@@ -30,7 +30,7 @@ export function AdminOverride({ value, defaults, onChange }: AdminOverrideProps)
           />
           Apply custom palette in preview &amp; export
         </label>
-        <div className="grid gap-2 sm:grid-cols-2">
+        <div className="grid gap-2 @sm:grid-cols-2">
           {FIELDS.map(({ key, label }) => (
             <label key={key} className="block text-xs">
               <span className="text-ctp-subtext0">{label}</span>

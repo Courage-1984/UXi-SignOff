@@ -43,7 +43,7 @@ export function SocialEditor({ state, onChange }: Props) {
           options={SOCIAL_ICON_VARIANTS.map((v) => [v.id, v.label] as [string, string])}
           onChange={(iconVariant) => onChange({ ...state, social: { ...social, iconVariant: iconVariant as typeof social.iconVariant } })}
         />
-        <div className="grid gap-2 sm:grid-cols-2">
+        <div className="grid gap-2 @sm:grid-cols-2">
           <FieldSelect
             label="Direction"
             value={social.layout.direction}
@@ -139,7 +139,7 @@ function SocialRow({
   onUrl: (v: string) => void
 }) {
   return (
-    <div className="grid gap-2 sm:grid-cols-[auto_1fr] sm:items-center">
+    <div className="grid gap-2 @sm:grid-cols-[auto_1fr] @sm:items-center">
       <label className="flex items-center gap-2 text-sm text-ctp-text">
         <input type="checkbox" checked={enabled} onChange={(e) => onEnabled(e.target.checked)} />
         {label}
