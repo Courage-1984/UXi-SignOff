@@ -144,31 +144,31 @@
       {
         "id": "landscape",
         "label": "Colour logo (landscape)",
-        "file": "logos/amc-colour-logo-landscape-dark.png",
+        "file": "logos/amc-colour-logo-landscape-dark-card.png",
         "width": 160,
         "height": 84,
-        "naturalWidth": 1201,
-        "naturalHeight": 631,
+        "naturalWidth": 640,
+        "naturalHeight": 336,
         "alt": "African Marketing Confederation"
       },
       {
         "id": "square",
         "label": "Colour logo (square)",
-        "file": "logos/amc-colour-logo-square-dark.png",
+        "file": "logos/amc-colour-logo-square-dark-card.png",
         "width": 64,
         "height": 64,
-        "naturalWidth": 200,
-        "naturalHeight": 200,
+        "naturalWidth": 220,
+        "naturalHeight": 220,
         "alt": "African Marketing Confederation"
       },
       {
         "id": "vertical",
         "label": "Colour logo (vertical)",
-        "file": "logos/amc-colour-logo-vertical-dark.png",
+        "file": "logos/amc-colour-logo-vertical-dark-card.png",
         "width": 90,
         "height": 120,
-        "naturalWidth": 519,
-        "naturalHeight": 692,
+        "naturalWidth": 571,
+        "naturalHeight": 761,
         "alt": "African Marketing Confederation"
       },
       {

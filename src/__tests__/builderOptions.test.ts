@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { compileSignatureHtml } from '../compiler/compileSignature'
@@ -163,5 +163,20 @@ describe('AMC awards banner', () => {
 
   it('is a file that exists', () => {
     for (const banner of amc.banners) expect(existsSync(join(process.cwd(), 'public/assets/brands/amc', banner.file))).toBe(true)
+  })
+})
+
+describe('AMC logos in dark mode', () => {
+  // Email apps darken coloured cells behind a logo but leave images alone, so dark lettering needs
+  // its white background inside the image file.
+  it('every colour logo has its own opaque background', () => {
+    for (const logo of amc.logos.filter((l) => !l.id.includes('white'))) expect(logo.file).toMatch(/-card\.png$/)
+  })
+
+  it('each logo file matches the size recorded for it', () => {
+    for (const logo of amc.logos.filter((l) => l.file.endsWith('.png'))) {
+      const png = readFileSync(join(process.cwd(), 'public/assets/brands/amc', logo.file))
+      expect([png.readUInt32BE(16), png.readUInt32BE(20)], logo.file).toEqual([logo.naturalWidth, logo.naturalHeight])
+    }
   })
 })
