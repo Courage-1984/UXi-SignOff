@@ -197,7 +197,10 @@
       "website": "https://www.africanmarketingconfederation.org",
       "address": "",
       "tagline": "",
-      "social": {},
+      "social": {
+        "linkedin": "https://www.linkedin.com/company/african-marketing-confederation/",
+        "facebook": "https://www.facebook.com/The-African-Marketing-Confederation-108980418182403"
+      },
       "ctas": [{ "label": "Visit Website", "url": "https://www.africanmarketingconfederation.org" }],
       "headshot": { "url": "/assets/brands/amc/people/image.png", "alt": "AMC team member" }
     },
