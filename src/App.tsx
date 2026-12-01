@@ -65,8 +65,8 @@ function App() {
   }
 
   return (
-    <div className="min-h-screen bg-ctp-base text-ctp-text">
-      <header className="flex flex-wrap items-center gap-1 border-b border-ctp-surface0 bg-ctp-mantle px-3 py-2 lg:flex-nowrap">
+    <div className="min-h-screen bg-ctp-base text-ctp-text lg:flex lg:h-screen lg:flex-col lg:overflow-hidden">
+      <header className="flex flex-wrap items-center gap-1 border-b border-ctp-surface0 bg-ctp-mantle px-3 py-2 lg:flex-nowrap lg:shrink-0">
         <div className="flex min-w-0 flex-1 shrink items-center gap-2">
           <img
             src={`${import.meta.env.BASE_URL}assets/uxi-creative-marketing/logo.png`}
@@ -143,8 +143,8 @@ function App() {
         </div>
       </header>
 
-      <main className="grid gap-3 p-3 lg:grid-cols-2 lg:gap-4 lg:p-4">
-        <section className="space-y-2 rounded-xl border border-ctp-surface0 bg-ctp-mantle p-2 shadow-sm lg:p-3">
+      <main className="grid gap-3 p-3 lg:grid-cols-2 lg:gap-4 lg:p-4 lg:min-h-0 lg:flex-1 lg:overflow-hidden">
+        <section className="space-y-2 rounded-xl border border-ctp-surface0 bg-ctp-mantle p-2 shadow-sm lg:min-h-0 lg:overflow-y-auto lg:p-3">
           <BuilderSectionsProvider>
           <BuilderPanelToolbar />
           <BrandSelector brandId={state.brandId} onChange={onBrandChange} />
@@ -160,7 +160,7 @@ function App() {
           </BuilderSectionsProvider>
         </section>
 
-        <section className="self-start lg:sticky lg:top-2">
+        <section className="lg:min-h-0 lg:overflow-y-auto">
           <h2 className="mb-2 text-xs font-medium uppercase tracking-wide text-ctp-subtext0">Live preview</h2>
           <PreviewStats html={compiled.html} state={state} />
           <PreviewPanel
