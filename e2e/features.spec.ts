@@ -181,6 +181,50 @@ test('custom banner and UTM parameters', async ({ page }) => {
   await expect(signature(page).locator('a[href="https://zed.test/landing"]')).toHaveCount(1)
 })
 
+test('alt text for logo, banner and headshot can be typed in every template', async ({ page }) => {
+  const logoSection = section(page, 'Logo & headshot')
+  const bannerSection = section(page, 'Campaign banner')
+  const ids = await page.locator('input[name="template"]').evaluateAll((els) => els.map((el) => (el as HTMLInputElement).value))
+  for (const id of ids) {
+    await pickTemplate(page, id)
+    await bannerSection.getByRole('combobox').selectOption('campaign-a')
+    await bannerSection.getByLabel('Banner alt text').fill(`Banner words ${id}`)
+    await expect(signature(page).locator(`img[alt="Banner words ${id}"]`), `${id}: banner`).toHaveCount(1)
+
+    if (id === 'headshot-affiliate' || id === 'conference-hero') {
+      await expect(logoSection.getByText('This template does not show a logo')).toBeVisible()
+      await expect(logoSection.getByLabel('Logo alt text')).toHaveCount(0)
+    } else {
+      await logoSection.getByLabel('Logo alt text').fill(`Logo words ${id}`)
+      await expect(signature(page).locator(`img[alt="Logo words ${id}"]`), `${id}: logo`).toHaveCount(1)
+    }
+
+    if (id === 'headshot-affiliate' || id === 'dual-visual') {
+      await logoSection.getByLabel('Headshot image URL').fill('/assets/qa/headshot-square.png')
+      await logoSection.getByLabel('Headshot alt text').fill(`Face words ${id}`)
+      await expect(signature(page).locator(`img[alt="Face words ${id}"]`), `${id}: headshot`).toHaveCount(1)
+    }
+  }
+})
+
+test('empty alt text falls back to the greyed-out default, and typed text stays with its image', async ({ page }) => {
+  const banner = section(page, 'Campaign banner')
+  const alt = banner.getByLabel('Banner alt text')
+  await banner.getByRole('combobox').selectOption('campaign-a')
+  await expect(alt).toHaveValue('')
+  await expect(alt).toHaveAttribute('placeholder', 'UXi Creative — Spring Campaign')
+  await expect(signature(page).locator('img[alt="UXi Creative — Spring Campaign"]')).toHaveCount(1)
+  await alt.fill('Spring words')
+  await banner.getByRole('combobox').selectOption('campaign-b')
+  await expect(alt).toHaveValue('')
+  await expect(signature(page).locator('img[alt="UXi Creative — Our Services"]')).toHaveCount(1)
+
+  const logo = section(page, 'Logo & headshot').getByLabel('Logo alt text')
+  await logo.fill('Our wordmark')
+  await page.reload()
+  await expect(signature(page).locator('img[alt="Our wordmark"]')).toHaveCount(1)
+})
+
 test('headshot controls', async ({ page }) => {
   await pickTemplate(page, 'dual-visual')
   const logo = section(page, 'Logo & headshot')

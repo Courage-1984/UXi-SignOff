@@ -58,7 +58,7 @@ export function applyTemplateToState(state: SignatureFormState, templateId: Temp
     banner: {
       ...defaults.banner,
       appendUtm: state.banner.appendUtm,
-      imageAlt: state.banner.imageAlt,
+      imageAlt: defaults.banner.bannerId === state.banner.bannerId ? state.banner.imageAlt : '',
       customImageUrl: state.banner.customImageUrl,
       customWidthPx: state.banner.customWidthPx,
     },

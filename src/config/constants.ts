@@ -1,5 +1,7 @@
 import type { TemplateId } from '../types/signature'
 
+export const ALT_TEXT_HINT = 'Read aloud by screen readers and shown if images are blocked. Leave empty to use the greyed-out text.'
+
 export const NO_BANNER_ID = 'none'
 
 export const CUSTOM_BANNER_ID = 'custom'

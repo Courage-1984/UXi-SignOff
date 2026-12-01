@@ -5,6 +5,10 @@ const FLOW_LAYOUTS: TemplateId[] = ['classic-split', 'compact-stacked', 'modern-
 
 export const usesFlowLayout = (templateId: TemplateId) => FLOW_LAYOUTS.includes(templateId)
 
+const WITHOUT_LOGO: TemplateId[] = ['headshot-affiliate', 'conference-hero']
+
+export const showsLogo = (templateId: TemplateId) => !WITHOUT_LOGO.includes(templateId)
+
 export const showsHeadshotControls = (templateId: TemplateId) =>
   templateId === 'dual-visual' || templateId === 'headshot-affiliate'
 

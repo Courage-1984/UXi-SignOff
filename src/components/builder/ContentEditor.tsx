@@ -1,5 +1,6 @@
 import type { BrandConfig } from '../../types/brand'
 import { CUSTOM_BANNER_ID, NO_BANNER_ID } from '../../config/defaults'
+import { ALT_TEXT_HINT } from '../../config/constants'
 import { hiddenIdentityFields } from '../../config/templateCapabilities'
 import { isBlockEnabled, withBlockEnabled } from '../../lib/blocks'
 import type { SignatureFormState } from '../../types/signature'
@@ -123,7 +124,8 @@ export function ContentEditor({ brand, state, onChange }: ContentEditorProps) {
                   ...state.banner,
                   bannerId: id,
                   url: id === NO_BANNER_ID ? '' : banner?.defaultUrl ?? state.banner.url,
-                  imageAlt: banner?.alt ?? state.banner.imageAlt,
+                  // typed alt text describes one image, so it does not follow to another
+                  imageAlt: id === state.banner.bannerId ? state.banner.imageAlt : '',
                 },
               })
             }}
@@ -140,10 +142,12 @@ export function ContentEditor({ brand, state, onChange }: ContentEditorProps) {
         {bannerActive && (
           <>
             <Field
-              label="Image alt text"
+              label="Banner alt text"
+              placeholder={brand.banners.find((b) => b.id === state.banner.bannerId)?.alt ?? 'Campaign banner'}
               value={state.banner.imageAlt}
               onChange={(v) => onChange({ ...state, banner: { ...state.banner, imageAlt: v } })}
             />
+            <p className="mt-1 text-xs text-ctp-subtext0">{ALT_TEXT_HINT}</p>
             {state.banner.bannerId === CUSTOM_BANNER_ID && (
               <>
                 <Field
@@ -185,11 +189,21 @@ export function ContentEditor({ brand, state, onChange }: ContentEditorProps) {
   )
 }
 
-function Field({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
+function Field({
+  label,
+  value,
+  placeholder,
+  onChange,
+}: {
+  label: string
+  value: string
+  placeholder?: string
+  onChange: (v: string) => void
+}) {
   return (
     <label className="block">
       <span className="mb-1 block text-xs text-ctp-subtext0">{label}</span>
-      <input className={inputClass} value={value} onChange={(e) => onChange(e.target.value)} />
+      <input className={inputClass} value={value} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} />
     </label>
   )
 }

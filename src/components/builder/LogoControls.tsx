@@ -1,7 +1,8 @@
 import type { BrandConfig } from '../../types/brand'
 import type { SignatureFormState } from '../../types/signature'
 import { logoSizeFor } from '../../config/applyTemplatePreset'
-import { showsHeadshotControls } from '../../config/templateCapabilities'
+import { ALT_TEXT_HINT } from '../../config/constants'
+import { showsHeadshotControls, showsLogo } from '../../config/templateCapabilities'
 import { BuilderSection } from './BuilderSection'
 
 interface Props {
@@ -15,6 +16,13 @@ export function LogoControls({ brand, state, onChange }: Props) {
   return (
     <BuilderSection sectionId="logo-headshot" title="Logo & headshot">
       <div className="space-y-2">
+        {!showsLogo(state.templateId) && (
+          <p className="text-xs text-ctp-subtext0">
+            This template does not show a logo. Choose another template to set the logo and its alt text.
+          </p>
+        )}
+        {showsLogo(state.templateId) && (
+          <>
         <label className="block text-xs text-ctp-subtext0">
           Logo asset
           <select
@@ -46,6 +54,7 @@ export function LogoControls({ brand, state, onChange }: Props) {
             }
           />
         </label>
+        <p className="text-xs text-ctp-subtext0">{ALT_TEXT_HINT}</p>
         <label className="block text-xs text-ctp-subtext0">
           Custom logo URL (PNG, GIF, …)
           <input
@@ -114,6 +123,13 @@ export function LogoControls({ brand, state, onChange }: Props) {
             <option value="rounded-box">Rounded box</option>
           </select>
         </label>
+        {logo && !state.logoRender.customImageUrl.trim() && (
+          <p className="text-xs text-ctp-subtext0">
+            Source image: {logo.naturalWidth}×{logo.naturalHeight}px.
+          </p>
+        )}
+          </>
+        )}
         {showsHeadshotControls(state.templateId) && (
           <>
             <label className="flex items-center gap-2 text-sm text-ctp-text">
@@ -140,13 +156,9 @@ export function LogoControls({ brand, state, onChange }: Props) {
                 onChange={(e) => onChange({ ...state, headshot: { ...state.headshot, alt: e.target.value } })}
               />
             </label>
+            <p className="text-xs text-ctp-subtext0">{ALT_TEXT_HINT}</p>
             <p className="mt-1 text-xs text-ctp-subtext0">Use path under /assets/… or https://…. GIFs supported.</p>
           </>
-        )}
-        {logo && !state.logoRender.customImageUrl.trim() && (
-          <p className="text-xs text-ctp-subtext0">
-            Source image: {logo.naturalWidth}×{logo.naturalHeight}px.
-          </p>
         )}
       </div>
     </BuilderSection>
