@@ -39,11 +39,11 @@ describe('templatePreview', () => {
     expect(state.brandId).toBe('uxi-creative')
   })
 
-  it('shows a placeholder banner for brands with no configured banners', () => {
+  it('shows the brand’s own banner in campaign thumbnails', () => {
     const state = createDefaultState(brands.find((b) => b.id === 'amc')!, 'classic-split')
     const ctx = { brandId: state.brandId, logoId: state.logoId, paletteOverride: state.paletteOverride }
     const html = getTemplatePreviewHtml('conference-hero', ctx)
-    expect(html).toMatch(/data:image\/svg\+xml/)
+    expect(html).toContain('amc-awards-2026-signature.jpg')
   })
 
   it('reflects palette override in compiled html', () => {

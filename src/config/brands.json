@@ -192,7 +192,17 @@
         "alt": "African Marketing Confederation"
       }
     ],
-    "banners": [],
+    "banners": [
+      {
+        "id": "awards-2026",
+        "label": "2026 AMC Awards",
+        "file": "banners/amc-awards-2026-signature.jpg",
+        "width": 560,
+        "height": 99,
+        "defaultUrl": "https://www.africanmarketingconfederation.org",
+        "alt": "2026 AMC Awards, 25 September, Avani Victoria Falls Resort. Submit your nomination."
+      }
+    ],
     "defaults": {
       "website": "https://www.africanmarketingconfederation.org",
       "address": "",

@@ -1,3 +1,5 @@
+import { existsSync } from 'node:fs'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { compileSignatureHtml } from '../compiler/compileSignature'
 import { brands, getBrandById } from '../config/brands'
@@ -147,4 +149,19 @@ describe('UXi logo', () => {
       expect(size[1]).toBe(size[2])
     })
   }
+})
+
+describe('AMC awards banner', () => {
+  for (const templateId of TEMPLATES) {
+    const wanted = TEMPLATE_LAYOUT_PRESETS[templateId].banner === 'first'
+    it(`${templateId} ${wanted ? 'selects it' : 'leaves banners off'}`, () => {
+      const state = stateFor(templateId)
+      expect(state.banner.bannerId).toBe(wanted ? 'awards-2026' : 'none')
+      expect(compile(state).includes('/assets/brands/amc/banners/amc-awards-2026-signature.jpg')).toBe(wanted)
+    })
+  }
+
+  it('is a file that exists', () => {
+    for (const banner of amc.banners) expect(existsSync(join(process.cwd(), 'public/assets/brands/amc', banner.file))).toBe(true)
+  })
 })
