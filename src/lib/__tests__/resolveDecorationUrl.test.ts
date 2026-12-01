@@ -3,8 +3,8 @@ import { resolveDecorationUrl } from '../../compiler/utils/urls'
 
 describe('resolveDecorationUrl', () => {
   it('builds decorations path under brand', () => {
-    expect(resolveDecorationUrl('https://example.io/app', 'ref-amc-panel', 'panel-left.png')).toBe(
-      'https://example.io/app/assets/brands/ref-amc-panel/decorations/panel-left.png',
+    expect(resolveDecorationUrl('https://example.io/app', 'example-brand', 'panel-left.png')).toBe(
+      'https://example.io/app/assets/brands/example-brand/decorations/panel-left.png',
     )
   })
 })

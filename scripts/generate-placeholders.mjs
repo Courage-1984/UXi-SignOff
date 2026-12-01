@@ -76,13 +76,6 @@ const brands = [
       { name: 'banner-campaign-a.png', w: 560, h: 90, rgb: [46, 196, 182] },
     ],
   },
-  {
-    id: 'partner-beta',
-    files: [
-      { name: 'logo-primary.png', w: 260, h: 84, rgb: [239, 131, 84] },
-      { name: 'banner-campaign-a.png', w: 560, h: 95, rgb: [45, 49, 66] },
-    ],
-  },
 ]
 
 for (const brand of brands) {

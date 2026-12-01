@@ -14,8 +14,7 @@
     "generate:assets": "node scripts/generate-placeholders.mjs",
     "generate:icons": "node scripts/generate-social-icons.mjs",
     "generate:thumbs": "node scripts/generate-template-thumbs.mjs",
-    "generate:qa": "node scripts/generate-qa-assets.mjs",
-    "import:inspiration": "node scripts/import-inspiration-assets.mjs"
+    "generate:qa": "node scripts/generate-qa-assets.mjs"
   },
   "dependencies": {
     "lucide-react": "^1.78.0",
