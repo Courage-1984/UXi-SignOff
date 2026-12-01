@@ -10,8 +10,18 @@ const TABS = ['Gmail', 'Outlook New/Web', 'Outlook Classic', 'Apple Mail', 'Mobi
 
 const STEPS: Record<(typeof TABS)[number], string[]> = {
   Gmail: ['Settings → See all settings → General → Signature.', 'Create or edit a signature.', 'Click Copy in UXi SignOff, then paste (Ctrl+V).', 'Save changes.'],
-  'Outlook New/Web': ['Settings → Mail → Compose and reply → Email signature.', 'Click Copy in UXi SignOff, then paste.', 'Save and send a test email.'],
-  'Outlook Classic': ['File → Options → Mail → Signatures.', 'Paste rich signature into the editor.', 'Verify images load from HTTPS URLs.'],
+  'Outlook New/Web': [
+    'Settings → Account → Signatures (some versions: Settings → Mail → Compose and reply).',
+    'Click Copy in UXi SignOff, then paste into the signature box. Don’t paste straight into an email: Outlook can drop text colours and sizes.',
+    'Save, then insert the saved signature into a new email.',
+    'Send a test email to check it.',
+  ],
+  'Outlook Classic': [
+    'File → Options → Mail → Signatures.',
+    'Paste into the signature editor, not straight into an email.',
+    'Save, then insert the saved signature into a new email.',
+    'Send a test email and check that the images load.',
+  ],
   'Apple Mail': ['Use the HTML button for Preferences → Signatures, or paste with Copy from Outlook Web first.', 'Uncheck “Always match my default message font” if formatting breaks.'],
   Mobile: ['Copy on desktop, email the signature to your phone, or use Gmail app signature settings.', 'Keep logos under size limits for mobile clients.'],
 }
