@@ -1,5 +1,12 @@
 import type { BrandConfig, BrandPalette } from '../types/brand'
-import type { SignatureFormState } from '../types/signature'
+import type { SignatureFormState, TemplateId } from '../types/signature'
+
+/** Templates whose character depends on a typeface. Only fonts that email apps already have. */
+const TEMPLATE_FONTS: Partial<Record<TemplateId, string>> = {
+  'executive-card': "Georgia, 'Times New Roman', serif",
+  editorial: "Georgia, 'Times New Roman', serif",
+  'mono-tech': "Consolas, 'Courier New', monospace",
+}
 
 export interface CompileContext {
   brand: BrandConfig
@@ -25,7 +32,7 @@ export function createContext(
     brand,
     state,
     palette: resolvePalette(state, brand),
-    fontFamily: brand.fontFamily,
+    fontFamily: TEMPLATE_FONTS[state.templateId] ?? brand.fontFamily,
     assetBaseUrl,
   }
 }

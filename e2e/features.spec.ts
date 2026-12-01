@@ -88,8 +88,9 @@ test('CTA controls, including alignment', async ({ page }) => {
 })
 
 test('CTA, social, banner and legal toggles work in every template', async ({ page }) => {
+  test.setTimeout(120_000)
   const ids = await page.locator('input[name="template"]').evaluateAll((els) => els.map((e) => (e as HTMLInputElement).value))
-  expect(ids).toHaveLength(12)
+  expect(ids).toHaveLength(23)
   for (const id of ids) {
     await pickTemplate(page, id)
     for (const title of ['CTA buttons', 'Social links', 'Legal disclaimer']) {
@@ -458,6 +459,7 @@ const signatureOnScreen = (page: Page) =>
 
 for (const [width, height] of FIT_SIZES) {
   test(`whole signature is visible without scrolling at ${width}x${height}`, async ({ page }) => {
+    test.setTimeout(90_000)
     await page.setViewportSize({ width, height })
     for (const card of await page.locator('label:has(input[name=template])').all()) {
       await card.click()
@@ -471,4 +473,92 @@ test('preview refits when a tablet is rotated', async ({ page }) => {
     await page.setViewportSize({ width, height })
     await expect.poll(() => signatureOnScreen(page)).toBe(true)
   }
+})
+
+test('extra CTA buttons can be added, survive a reload and a template change, and be removed', async ({ page }) => {
+  const cta = section(page, 'CTA buttons')
+  const add = cta.getByRole('button', { name: '+ Add button' })
+  await add.click()
+  await cta.getByLabel('Label').nth(2).fill('Zed third')
+  await expect(signature(page).getByRole('link', { name: 'Zed third' })).toBeVisible()
+  await page.reload()
+  await pickTemplate(page, 'executive-card')
+  await page.getByRole('button', { name: 'Expand all' }).click()
+  await expect(signature(page).getByRole('link', { name: 'Zed third' })).toBeVisible()
+  const again = section(page, 'CTA buttons')
+  for (let i = 3; i < 6; i++) await again.getByRole('button', { name: '+ Add button' }).click()
+  await expect(again.getByRole('button', { name: '+ Add button' })).toBeDisabled()
+  await again.getByRole('button', { name: 'Remove button 3' }).click()
+  await expect(signature(page)).not.toContainText('Zed third')
+})
+
+test('headshot can be set up in a template that has none by default', async ({ page }) => {
+  const logo = section(page, 'Logo & headshot')
+  await logo.getByLabel('Headshot image URL').fill('/assets/qa/headshot-square.png')
+  await expect(logo.getByLabel('Show headshot')).toBeChecked()
+  const photo = signature(page).locator('img[src*="headshot-square"]')
+  await expect(photo).toHaveAttribute('width', '72')
+  await logo.getByLabel(/Headshot size/).fill('110')
+  await expect(photo).toHaveAttribute('width', '110')
+  await expect(photo).toHaveAttribute('style', /border-radius/)
+  await logo.getByLabel('Headshot shape').selectOption('square')
+  await expect(photo).not.toHaveAttribute('style', /border-radius/)
+})
+
+test('brand palette icon styles load that brand’s icons', async ({ page }) => {
+  const style = section(page, 'Social links').getByLabel('Icon style')
+  for (const key of ['primary', 'accent']) {
+    await style.selectOption(`palette-${key}`)
+    const icon = signature(page).locator(`img[src*="/icons/palette/uxi-creative/${key}/linkedin.png"]`)
+    await expect.poll(() => icon.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0)
+  }
+})
+
+test('blank and link custom fields', async ({ page }) => {
+  const custom = section(page, 'Custom fields')
+  await custom.getByRole('button', { name: '+ Blank field' }).click()
+  await custom.getByLabel('Field label').fill('Zed label')
+  await custom.getByLabel('Field value').fill('Zed value')
+  await expect(signature(page)).toContainText('Zed label: Zed value')
+  await custom.getByRole('button', { name: '+ Book' }).click()
+  const text = signature(page).getByText('Book a 15-min call')
+  await expect(text).toBeVisible()
+  await expect(signature(page).getByRole('link', { name: 'Book a 15-min call' })).toHaveCount(0)
+  await custom.getByLabel('Field link URL').fill('https://cal.test/zed')
+  await expect(signature(page).getByRole('link', { name: 'Book a 15-min call' })).toHaveAttribute('href', 'https://cal.test/zed')
+})
+
+test('a banner never makes the signature wider than 600px', async ({ page }) => {
+  test.setTimeout(90_000)
+  await section(page, 'Campaign banner').getByRole('combobox').selectOption('campaign-a')
+  for (const card of await page.locator('label:has(input[name=template])').all()) {
+    await card.click()
+    await section(page, 'Campaign banner').getByRole('combobox').selectOption('campaign-a')
+    await expect
+      .poll(() => signature(page).evaluate((el) => (el.firstElementChild as HTMLElement).offsetWidth))
+      .toBeLessThanOrEqual(600)
+  }
+})
+
+test('the template picker is grouped, and every layout looks different', async ({ page }) => {
+  const picker = section(page, 'Templates')
+  for (const group of ['Classic & clean', 'Cards & colour', 'Character', 'With a photo', 'Campaigns & events']) {
+    await expect(picker.getByRole('group', { name: group })).toBeVisible()
+  }
+  const outputs: string[] = []
+  for (const card of await picker.locator('label:has(input[name=template])').all()) {
+    await card.click()
+    outputs.push(await html(page))
+  }
+  expect(new Set(outputs).size).toBe(23)
+})
+
+test('photo layouts show a placeholder until a real photo is added', async ({ page }) => {
+  await pickTemplate(page, 'profile-card')
+  const placeholder = signature(page).locator('img[src*="placeholder-headshot"]')
+  await expect.poll(() => placeholder.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0)
+  await page.getByText('Check before copying').click()
+  await expect(page.getByText('The headshot is still the placeholder picture.')).toBeVisible()
+  await section(page, 'Logo & headshot').getByLabel('Headshot image URL').fill('/assets/qa/headshot-square.png')
+  await expect(page.getByText('The headshot is still the placeholder picture.')).toHaveCount(0)
 })

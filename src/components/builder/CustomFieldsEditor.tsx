@@ -1,5 +1,10 @@
 import type { ReactNode } from 'react'
-import { CUSTOM_FIELD_PRESETS, createPresetField } from '../../config/customFieldPresets'
+import {
+  BLANK_FIELD,
+  CUSTOM_FIELD_GROUPS,
+  MAX_CUSTOM_FIELDS,
+  createPresetField,
+} from '../../config/customFieldPresets'
 import type { CustomField, SignatureFormState } from '../../types/signature'
 import { BuilderSection } from './BuilderSection'
 
@@ -13,6 +18,20 @@ interface Props {
 
 export function CustomFieldsEditor({ state, onChange }: Props) {
   const fields = state.customFields
+
+  const full = fields.length >= MAX_CUSTOM_FIELDS
+
+  const addButton = (p: typeof BLANK_FIELD) => (
+    <button
+      key={p.button}
+      type="button"
+      disabled={full}
+      className="rounded border border-ctp-surface1 px-2 py-1 text-xs text-ctp-text disabled:opacity-40"
+      onClick={() => onChange({ ...state, customFields: [...fields, createPresetField(p)] })}
+    >
+      + {p.button}
+    </button>
+  )
 
   const update = (id: string, patch: Partial<CustomField>) => {
     onChange({
@@ -35,18 +54,14 @@ export function CustomFieldsEditor({ state, onChange }: Props) {
   return (
     <BuilderSection sectionId="custom-fields" title="Custom fields">
       <div className="space-y-2">
-        <div className="flex flex-wrap gap-1">
-          {CUSTOM_FIELD_PRESETS.map((p) => (
-            <button
-              key={p.label}
-              type="button"
-              className="rounded border border-ctp-surface1 px-2 py-1 text-xs text-ctp-text"
-              onClick={() => onChange({ ...state, customFields: [...fields, createPresetField(p)] })}
-            >
-              + {p.label}
-            </button>
-          ))}
-        </div>
+        {CUSTOM_FIELD_GROUPS.map((group) => (
+          <div key={group.title} role="group" aria-label={group.title}>
+            <p className="mb-1 text-[11px] uppercase tracking-wide text-ctp-subtext0">{group.title}</p>
+            <div className="flex flex-wrap gap-1">{group.presets.map(addButton)}</div>
+          </div>
+        ))}
+        <div>{addButton(BLANK_FIELD)}</div>
+        <p className="text-xs text-ctp-subtext0">A field appears in the signature once it has a value.</p>
         {fields.map((f) => (
           <div key={f.id} className="rounded border border-ctp-surface0 p-2">
             <FieldRow>
@@ -73,7 +88,7 @@ export function CustomFieldsEditor({ state, onChange }: Props) {
               <option value="email">Email</option>
             </select>
             {f.type === 'url' && (
-              <input className={`${inputClass} mt-1`} placeholder="Link URL (defaults to the value)" aria-label="Field link URL" value={f.href ?? ''} onChange={(e) => update(f.id, { href: e.target.value })} />
+              <input className={`${inputClass} mt-1`} placeholder="Link URL, e.g. https://…" aria-label="Field link URL" value={f.href ?? ''} onChange={(e) => update(f.id, { href: e.target.value })} />
             )}
           </div>
         ))}

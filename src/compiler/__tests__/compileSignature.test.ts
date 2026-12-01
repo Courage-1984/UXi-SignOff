@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { brands } from '../../config/brands'
 import { createDefaultState, CUSTOM_BANNER_ID } from '../../config/defaults'
+import { TEMPLATE_LAYOUT_PRESETS } from '../../config/templatePresets'
 import type { BrandConfig } from '../../types/brand'
 import type { PrimaryFlow, TemplateId } from '../../types/signature'
 import { compileSignatureHtml } from '../compileSignature'
@@ -53,20 +54,7 @@ const FORBIDDEN = [
   /<svg/i,
 ]
 
-const TEMPLATES: TemplateId[] = [
-  'classic-split',
-  'compact-stacked',
-  'executive-card',
-  'modern-minimal',
-  'accent-sidebar',
-  'header-strip',
-  'dual-visual',
-  'panel-split',
-  'headshot-affiliate',
-  'logo-promo-stack',
-  'conference-hero',
-  'partner-showcase',
-]
+const TEMPLATES = Object.keys(TEMPLATE_LAYOUT_PRESETS) as TemplateId[]
 
 const FLOWS: PrimaryFlow[] = ['row', 'row-reverse', 'column', 'column-reverse']
 
@@ -136,7 +124,7 @@ describe('compileSignatureHtml', () => {
 
   it('headshot resolves local asset path', () => {
     const { state, brand } = sampleState('uxi-creative', 'dual-visual')
-    state.headshot = { enabled: true, url: '/assets/qa/headshot-square.png', sizePx: 72, alt: 'Jane headshot' }
+    state.headshot = { enabled: true, url: '/assets/qa/headshot-square.png', sizePx: 72, alt: 'Jane headshot', shape: 'circle' }
     const { html } = compileSignatureHtml(state, brand, { assetBaseUrl: ASSET_BASE })
     expect(html).toContain(`${ASSET_BASE}/assets/qa/headshot-square.png`)
     expect(html).toContain('alt="Jane headshot"')

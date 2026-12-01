@@ -1,4 +1,6 @@
 /** Non-blocking checks for things people tend to miss before copying a signature. */
+import { customFieldLink, isWebAddress } from '../compiler/utils/urls'
+import { PLACEHOLDER_HEADSHOT } from '../config/constants'
 import { SOCIAL_LABELS } from '../config/socialIcons'
 import type { SignatureFormState } from '../types/signature'
 import { isBlockEnabled } from './blocks'
@@ -6,17 +8,6 @@ import { isBlockEnabled } from './blocks'
 const PLACEHOLDERS = ['Your name', 'Job title', '+1 555 0100', 'email@example.com', '123 Example Street', 'A short tagline.']
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-
-function isWebAddress(value: string): boolean {
-  const trimmed = value.trim()
-  if (/^(mailto|tel):/i.test(trimmed)) return true
-  if (/\s/.test(trimmed)) return false
-  try {
-    return new URL(/^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`).hostname.includes('.')
-  } catch {
-    return false
-  }
-}
 
 function visibleText(html: string): string {
   return html
@@ -40,6 +31,16 @@ export function getReadinessWarnings(state: SignatureFormState, html: string): s
   const { email, website } = state.identity
   if (email.trim() && !EMAIL.test(email.trim())) warnings.push('The email address looks incomplete.')
   if (website.trim() && !isWebAddress(website)) warnings.push('The website address looks invalid.')
+
+  for (const field of state.customFields) {
+    if (field.visible && field.type === 'url' && field.value.trim() && !customFieldLink(field))
+      warnings.push(`The "${field.label || 'custom'}" field has no link URL yet, so it shows as plain text.`)
+  }
+
+  if (state.headshot.enabled && !state.headshot.url.trim())
+    warnings.push('The headshot is hidden until it has an image URL.')
+  if (state.headshot.enabled && state.headshot.url === PLACEHOLDER_HEADSHOT)
+    warnings.push('The headshot is still the placeholder picture.')
 
   if (isBlockEnabled(state.blocks, 'cta')) {
     state.cta.buttons.forEach((button, i) => {

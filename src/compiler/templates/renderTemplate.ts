@@ -1,92 +1,57 @@
-import { hasBlock, onlyBlocks, renderEnabledBlocks } from '../blocks'
+import { hasBlock, renderEnabledBlocks, withoutBlocks } from '../blocks'
 import { renderBannerBlock } from '../blocks/banner'
 import type { CompileContext } from '../context'
 import { renderHeadshot } from '../headshot'
 import { renderLogo } from '../logo'
 import { renderPrimaryLayout, wrapOuterSignature } from '../layout/flowTable'
-import { readableTextOn } from '../utils/colour'
-import { escapeHtml, inlineStyle, presentationTable } from '../utils/html'
 import type { TemplateId } from '../../types/signature'
+import * as designed from './designedTemplates'
 import {
   renderConferenceHero,
   renderHeadshotAffiliate,
   renderLogoPromoStack,
   renderPanelSplit,
-  renderPartnerShowcase,
 } from './inspirationTemplates'
+import { tail } from './parts'
 
-function renderLogoSlot(ctx: CompileContext): string {
-  const head = renderHeadshot(ctx)
-  const logo = renderLogo(ctx)
-  if ((ctx.state.templateId === 'dual-visual' || ctx.state.templateId === 'headshot-affiliate') && head) {
-    return `${presentationTable()}<tr><td valign="middle" style="vertical-align:middle;">${head}</td><td valign="middle" style="vertical-align:middle;">${logo}</td></tr></table>`
-  }
-  return head + logo
+/** Logo and details arranged by the person's flow, alignment and divider settings. */
+function renderFlow(ctx: CompileContext): string {
+  // Beside the logo there is no room for a banner: it would stretch the signature past 600px. When
+  // there is one, it goes underneath both columns, followed by the legal text.
+  const bannerBelow =
+    ctx.state.layout.primaryFlow.startsWith('row') && hasBlock(ctx, 'banner') && renderBannerBlock(ctx) !== ''
+  const body = renderEnabledBlocks(bannerBelow ? withoutBlocks(ctx, 'banner', 'legal') : ctx)
+  const below = bannerBelow ? tail(ctx) : ''
+  const logoSlot = renderHeadshot(ctx) + renderLogo(ctx)
+  return wrapOuterSignature(ctx, `${renderPrimaryLayout(ctx, logoSlot, body)}${below}`)
 }
 
-function renderHeaderStripBand(ctx: CompileContext): string {
-  const { identity } = ctx.state
-  const logo = renderLogo(ctx)
-  const title = [identity.fullName, identity.jobTitle].filter(Boolean).map(escapeHtml).join(' — ')
-  const textColour = readableTextOn(ctx.palette.primary)
-  return `${presentationTable('width="100%"')}<tr>
-    <td bgcolor="${ctx.palette.primary}" style="${inlineStyle({
-      'background-color': ctx.palette.primary,
-      padding: '12px',
-    })}">
-      ${presentationTable('width="100%"')}<tr>
-        <td valign="middle" style="${inlineStyle({ 'font-family': ctx.fontFamily, 'font-size': '14px', color: textColour, 'font-weight': 'bold' })}">${title}</td>
-        <td align="right" valign="middle">${logo}</td>
-      </tr></table>
-    </td>
-  </tr></table>`
-}
-
-/** The band shows name and title; everything else about the person goes underneath it. */
-function belowHeaderStrip(ctx: CompileContext): CompileContext {
-  return { ...ctx, state: { ...ctx.state, identity: { ...ctx.state.identity, fullName: '', jobTitle: '' } } }
+const RENDERERS: Record<TemplateId, (ctx: CompileContext) => string> = {
+  'classic-split': renderFlow,
+  'compact-stacked': renderFlow,
+  'modern-minimal': renderFlow,
+  'executive-card': designed.renderExecutiveCard,
+  'accent-sidebar': designed.renderAccentSidebar,
+  'header-strip': designed.renderHeaderStrip,
+  'dual-visual': designed.renderDualVisual,
+  'panel-split': renderPanelSplit,
+  'headshot-affiliate': renderHeadshotAffiliate,
+  'logo-promo-stack': renderLogoPromoStack,
+  'conference-hero': renderConferenceHero,
+  'partner-showcase': designed.renderPartnerShowcase,
+  centered: designed.renderCentred,
+  'top-line': designed.renderTopLine,
+  'contact-grid': designed.renderContactGrid,
+  'midnight-card': designed.renderMidnightCard,
+  'name-badge': designed.renderNameBadge,
+  monogram: designed.renderMonogram,
+  editorial: designed.renderEditorial,
+  'mono-tech': designed.renderMonoTech,
+  'quick-reply': designed.renderQuickReply,
+  'profile-card': designed.renderProfileCard,
+  'bold-type': designed.renderBoldType,
 }
 
 export function renderTemplate(ctx: CompileContext, templateId: TemplateId): string {
-  if (templateId === 'panel-split') return renderPanelSplit(ctx)
-  if (templateId === 'headshot-affiliate') return renderHeadshotAffiliate(ctx)
-  if (templateId === 'logo-promo-stack') return renderLogoPromoStack(ctx)
-  if (templateId === 'conference-hero') return renderConferenceHero(ctx)
-  if (templateId === 'partner-showcase') return renderPartnerShowcase(ctx)
-
-  if (templateId === 'executive-card') {
-    const identityOnly = renderEnabledBlocks(onlyBlocks(ctx, 'identity'))
-    const actionRow = renderEnabledBlocks(onlyBlocks(ctx, 'cta', 'social'))
-    const bannerOnly = hasBlock(ctx, 'banner') ? renderBannerBlock(ctx) : ''
-    const legalOnly = renderEnabledBlocks(onlyBlocks(ctx, 'legal'))
-    const logo = renderLogo(ctx)
-    const inner = `${presentationTable('width="100%"')}<tr><td>${logo}</td></tr>
-      <tr><td>${identityOnly}</td></tr>
-      ${actionRow ? `<tr><td>${actionRow}</td></tr>` : ''}
-      ${bannerOnly ? `<tr><td>${bannerOnly}</td></tr>` : ''}
-      ${legalOnly ? `<tr><td>${legalOnly}</td></tr>` : ''}
-    </table>`
-    return wrapOuterSignature(ctx, inner)
-  }
-
-  if (templateId === 'header-strip') {
-    const band = renderHeaderStripBand(ctx)
-    const rest = renderEnabledBlocks(belowHeaderStrip(ctx))
-    const gap = inlineStyle({ padding: `${Math.max(ctx.state.spacing.blockGapPx, 10)}px 12px 0 12px` })
-    const inner = `${band}${presentationTable('width="100%"')}<tr><td style="${gap}">${rest}</td></tr></table>`
-    return wrapOuterSignature(ctx, inner)
-  }
-
-  if (templateId === 'modern-minimal') {
-    const logo = renderLogo(ctx)
-    const minimalBody = renderEnabledBlocks(ctx)
-    const inner = renderPrimaryLayout(ctx, logo, minimalBody)
-    return wrapOuterSignature(ctx, inner)
-  }
-
-  const body = renderEnabledBlocks(ctx)
-  const logoSlot = renderLogoSlot(ctx)
-  const accent = templateId === 'accent-sidebar'
-  const inner = renderPrimaryLayout(ctx, logoSlot, body, { accentSidebarBorder: accent })
-  return wrapOuterSignature(ctx, inner)
+  return RENDERERS[templateId](ctx)
 }

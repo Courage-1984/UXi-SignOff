@@ -1,8 +1,9 @@
 /**
  * Brand glyphs from Simple Icons (CC0) + LinkedIn path (removed from upstream SI).
- * Variants: brand (official colors) | monochrome (grey B&W).
+ * Variants: brand (official colors) | monochrome (grey B&W) | palette/<brand>/<primary|accent>.
+ * Run again after changing a brand's palette in src/config/brands.json or adding a brand.
  */
-import { mkdir, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { Resvg } from '@resvg/resvg-js'
@@ -58,13 +59,29 @@ function toPng(svg) {
   return resvg.render().asPng()
 }
 
-for (const variant of ['brand', 'monochrome']) {
-  const dir = join(root, variant)
+/** @param {string} folder @param {(icon: { hex: string }) => string} colourFor */
+async function writeSet(folder, colourFor) {
+  const dir = join(root, folder)
   await mkdir(dir, { recursive: true })
   for (const [name, icon] of Object.entries(ICONS)) {
-    const fill = variant === 'monochrome' ? `#${MONOCHROME}` : `#${icon.hex}`
-    await writeFile(join(dir, `${name}.png`), toPng(svgMarkup(icon.path, fill, icon.stroke)))
+    await writeFile(join(dir, `${name}.png`), toPng(svgMarkup(icon.path, colourFor(icon), icon.stroke)))
   }
 }
 
-console.log('Social icon PNGs written to public/assets/icons/{brand,monochrome}/')
+await writeSet('brand', (icon) => `#${icon.hex}`)
+await writeSet('monochrome', () => `#${MONOCHROME}`)
+
+const brands = JSON.parse(await readFile(join(__dirname, '..', 'src', 'config', 'brands.json'), 'utf8'))
+for (const brand of brands) {
+  for (const key of ['primary', 'accent']) await writeSet(join('palette', brand.id, key), () => brand.palette[key])
+}
+
+// A neutral silhouette, so that photo layouts are not empty before a photo is added.
+const silhouette = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 320 320">
+  <rect width="320" height="320" fill="#d9dee5"/>
+  <circle cx="160" cy="128" r="62" fill="#9aa5b4"/>
+  <path d="M48 320c0-66 50-112 112-112s112 46 112 112Z" fill="#9aa5b4"/>
+</svg>`
+await writeFile(join(root, '..', 'placeholder-headshot.png'), new Resvg(silhouette).render().asPng())
+
+console.log('Social icon PNGs and the placeholder headshot written to public/assets/')

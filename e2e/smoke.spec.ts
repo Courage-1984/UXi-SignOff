@@ -38,7 +38,7 @@ test('headshot alt appears in raw html copy flow', async ({ page, context, brows
   await page.goto('/')
   await page.getByText('Dual Visual', { exact: true }).click()
   await page.locator('details').filter({ hasText: 'Logo & headshot' }).locator('summary').click()
-  await page.getByPlaceholder('/assets/qa/headshot-square.png').fill('/assets/qa/headshot-square.png')
+  await page.getByLabel('Headshot image URL').fill('/assets/qa/headshot-square.png')
   await page.getByLabel('Headshot alt text').fill('E2E Headshot Alt')
   await page.locator('header').getByRole('button', { name: /Copy table HTML source/i }).click()
   const clip = await page.evaluate(() => navigator.clipboard.readText())

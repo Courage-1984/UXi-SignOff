@@ -43,6 +43,12 @@ export function SocialEditor({ state, onChange }: Props) {
           options={SOCIAL_ICON_VARIANTS.map((v) => [v.id, v.label] as [string, string])}
           onChange={(iconVariant) => onChange({ ...state, social: { ...social, iconVariant: iconVariant as typeof social.iconVariant } })}
         />
+        {social.iconVariant.startsWith('palette-') && (
+          <p className="text-xs text-ctp-subtext0">
+            Uses this brand's saved colour. Dark colours can be hard to see where an email app shows a dark background.
+            {state.paletteOverride.enabled && ' The test colour override does not change these icons.'}
+          </p>
+        )}
         <div className="grid gap-2 @sm:grid-cols-2">
           <FieldSelect
             label="Direction"

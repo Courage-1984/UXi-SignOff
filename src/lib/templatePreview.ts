@@ -1,6 +1,7 @@
 import { compileSignatureHtml } from '../compiler/compileSignature'
 import { getDefaultAssetBaseUrl } from '../lib/assetBaseUrl'
 import { getBrandById } from '../config/brands'
+import { PLACEHOLDER_HEADSHOT } from '../config/constants'
 import { applyTemplateToState, createDefaultState, CUSTOM_BANNER_ID, NO_BANNER_ID } from '../config/defaults'
 import { getTemplatePreset } from '../config/templatePresets'
 import type { BrandConfig } from '../types/brand'
@@ -26,8 +27,6 @@ function applyGenericPreviewContent(
   brand: BrandConfig,
   templateId: TemplateId,
 ): SignatureFormState {
-  const logo = brand.logos.find((l) => l.id === state.logoId) ?? brand.logos[0]
-  const logoAsset = logo ? `assets/brands/${brand.id}/${logo.file}` : ''
   const socialOn = state.blocks.some((b) => b.id === 'social' && b.enabled)
 
   const bannerWanted = getTemplatePreset(templateId).banner === 'first'
@@ -82,7 +81,7 @@ function applyGenericPreviewContent(
         }
       : state.banner,
     headshot: state.headshot.enabled
-      ? { ...state.headshot, url: logoAsset, alt: 'Photo placeholder' }
+      ? { ...state.headshot, url: PLACEHOLDER_HEADSHOT, alt: 'Photo placeholder' }
       : state.headshot,
   }
 }

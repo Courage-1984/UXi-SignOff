@@ -11,6 +11,17 @@ export type TemplateId =
   | 'logo-promo-stack'
   | 'conference-hero'
   | 'partner-showcase'
+  | 'centered'
+  | 'top-line'
+  | 'contact-grid'
+  | 'midnight-card'
+  | 'name-badge'
+  | 'monogram'
+  | 'editorial'
+  | 'mono-tech'
+  | 'quick-reply'
+  | 'profile-card'
+  | 'bold-type'
 
 export type BlockId = 'identity' | 'cta' | 'social' | 'banner' | 'legal'
 
@@ -22,7 +33,9 @@ export type TextDensity = 'tight' | 'normal' | 'relaxed'
 export type LogoBackingMode = 'none' | 'white-card' | 'rounded-box' | 'brand-default'
 export type SocialDisplayMode = 'icons' | 'text' | 'icon-label'
 export type SocialSeparator = 'pipe' | 'bullet' | 'slash'
-export type SocialIconVariant = 'brand' | 'monochrome'
+/** 'brand' is each network's own colours; the palette variants use the selected brand's colours. */
+export type SocialIconVariant = 'brand' | 'monochrome' | 'palette-primary' | 'palette-accent'
+export type HeadshotShape = 'circle' | 'rounded' | 'square'
 export type CustomFieldType = 'text' | 'url' | 'phone' | 'email'
 
 export interface BlockConfig {
@@ -136,6 +149,7 @@ export interface HeadshotFields {
   url: string
   sizePx: number
   alt: string
+  shape: HeadshotShape
 }
 
 export interface PaletteOverride {

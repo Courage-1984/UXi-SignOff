@@ -41,17 +41,6 @@ export function wrapOuterSignature(ctx: CompileContext, inner: string): string {
   </tr></table>`
 }
 
-export function renderPrimaryLayout(
-  ctx: CompileContext,
-  logoSlot: string,
-  bodySlot: string,
-  options?: { accentSidebarBorder?: boolean },
-): string {
-  const body = options?.accentSidebarBorder
-    ? `${presentationTable('width="100%"')}<tr><td style="${inlineStyle({
-        'border-left': `4px solid ${ctx.palette.accent}`,
-        'padding-left': '12px',
-      })}">${bodySlot}</td></tr></table>`
-    : bodySlot
-  return composeRow(ctx, logoSlot, body)
+export function renderPrimaryLayout(ctx: CompileContext, logoSlot: string, bodySlot: string): string {
+  return composeRow(ctx, logoSlot, bodySlot)
 }

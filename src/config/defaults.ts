@@ -28,15 +28,20 @@ export function applyTemplateToState(state: SignatureFormState, templateId: Temp
     },
     headshot: {
       ...defaults.headshot,
-      url: state.headshot.url,
+      url: state.headshot.url || defaults.headshot.url,
       alt: state.headshot.alt,
+      shape: state.headshot.shape,
     },
     cta: {
-      buttons: defaults.cta.buttons.map((defBtn, i) => {
-        const prev = state.cta.buttons[i]
-        if (!prev) return defBtn
-        return { enabled: defBtn.enabled, label: prev.label, url: prev.url }
-      }),
+      buttons: [
+        ...defaults.cta.buttons.map((defBtn, i) => {
+          const prev = state.cta.buttons[i]
+          if (!prev) return defBtn
+          return { enabled: defBtn.enabled, label: prev.label, url: prev.url }
+        }),
+        // buttons the person added themselves stay as they are
+        ...state.cta.buttons.slice(defaults.cta.buttons.length),
+      ],
       layout: defaults.cta.layout,
     },
     social: {
@@ -111,8 +116,8 @@ export function createDefaultState(brand: BrandConfig, templateId: TemplateId = 
       customImageUrl: '',
     },
     headshot: brand.defaults.headshot
-      ? { enabled: true, url: brand.defaults.headshot.url, sizePx: 72, alt: brand.defaults.headshot.alt }
-      : { enabled: false, url: '', sizePx: 72, alt: '' },
+      ? { enabled: true, url: brand.defaults.headshot.url, sizePx: 72, alt: brand.defaults.headshot.alt, shape: 'circle' }
+      : { enabled: false, url: '', sizePx: 72, alt: '', shape: 'circle' },
     identity: {
       fullName: 'Your name',
       jobTitle: 'Job title',

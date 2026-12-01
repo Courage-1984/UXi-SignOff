@@ -1,15 +1,19 @@
 import { existsSync, readFileSync } from 'fs'
 import { join } from 'path'
 import { describe, expect, it } from 'vitest'
-import { SOCIAL_ICON_CATALOG, iconFileName } from '../../config/socialIcons'
+import { brands } from '../../config/brands'
+import { SOCIAL_ICON_CATALOG, iconFileName, iconFolder } from '../../config/socialIcons'
 
 const publicRoot = join(process.cwd(), 'public')
 
 describe('social icon assets', () => {
-  it('every catalogued icon exists on disk', () => {
-    for (const { variant, network } of SOCIAL_ICON_CATALOG) {
-      const rel = join('assets', 'icons', variant, iconFileName(network))
-      expect(existsSync(join(publicRoot, rel)), rel).toBe(true)
+  // if this fails after adding a brand, run: npm run generate:icons
+  it('every icon style exists on disk for every brand', () => {
+    for (const brand of brands) {
+      for (const { variant, network } of SOCIAL_ICON_CATALOG) {
+        const rel = join('assets', 'icons', iconFolder(variant, brand.id), iconFileName(network))
+        expect(existsSync(join(publicRoot, rel)), rel).toBe(true)
+      }
     }
   })
 

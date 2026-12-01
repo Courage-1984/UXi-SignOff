@@ -2,7 +2,8 @@ import type { BrandConfig } from '../../types/brand'
 import type { SignatureFormState } from '../../types/signature'
 import { logoSizeFor } from '../../config/applyTemplatePreset'
 import { ALT_TEXT_HINT } from '../../config/constants'
-import { showsHeadshotControls, showsLogo } from '../../config/templateCapabilities'
+import { showsLogo } from '../../config/templateCapabilities'
+import { HeadshotControls } from './HeadshotControls'
 import { BuilderSection } from './BuilderSection'
 
 interface Props {
@@ -130,36 +131,7 @@ export function LogoControls({ brand, state, onChange }: Props) {
         )}
           </>
         )}
-        {showsHeadshotControls(state.templateId) && (
-          <>
-            <label className="flex items-center gap-2 text-sm text-ctp-text">
-              <input
-                type="checkbox"
-                checked={state.headshot.enabled}
-                onChange={(e) => onChange({ ...state, headshot: { ...state.headshot, enabled: e.target.checked } })}
-              />
-              Show headshot
-            </label>
-            <input
-              className="w-full rounded-md border border-ctp-surface1 bg-ctp-mantle px-2 py-1 text-sm"
-              aria-label="Headshot image URL"
-              placeholder="/assets/qa/headshot-square.png"
-              value={state.headshot.url}
-              onChange={(e) => onChange({ ...state, headshot: { ...state.headshot, url: e.target.value } })}
-            />
-            <label className="block text-xs text-ctp-subtext0">
-              Headshot alt text
-              <input
-                className="mt-1 w-full rounded-md border border-ctp-surface1 bg-ctp-mantle px-2 py-1 text-sm"
-                placeholder={state.identity.fullName || 'Photo'}
-                value={state.headshot.alt}
-                onChange={(e) => onChange({ ...state, headshot: { ...state.headshot, alt: e.target.value } })}
-              />
-            </label>
-            <p className="text-xs text-ctp-subtext0">{ALT_TEXT_HINT}</p>
-            <p className="mt-1 text-xs text-ctp-subtext0">Use path under /assets/… or https://…. GIFs supported.</p>
-          </>
-        )}
+        <HeadshotControls brand={brand} state={state} onChange={onChange} />
       </div>
     </BuilderSection>
   )

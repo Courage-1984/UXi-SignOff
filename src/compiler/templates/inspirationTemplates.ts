@@ -3,10 +3,11 @@ import { renderBannerBlock } from '../blocks/banner'
 import { renderIdentityBlock } from '../blocks/identity'
 import { renderSocialBlock } from '../blocks/social'
 import type { CompileContext } from '../context'
-import { renderDecorationImg, renderPartnerStrip } from '../decorations'
-import { renderHeadshot } from '../headshot'
+import { renderDecorationImg } from '../decorations'
+import { besideHeadshot, renderHeadshot } from '../headshot'
 import { renderLogo } from '../logo'
 import { wrapOuterSignature } from '../layout/flowTable'
+import { centred, gap, shortBar } from './parts'
 import { escapeHtml, inlineStyle, presentationTable } from '../utils/html'
 import { normalizeDisplayUrl, normalizeHref, resolveDecorationUrl } from '../utils/urls'
 
@@ -29,6 +30,7 @@ function renderPanelWebsiteFooter(ctx: CompileContext): string {
 export function renderPanelSplit(ctx: CompileContext): string {
   const identity = renderIdentityBlock(ctx)
   const logo = renderLogo(ctx)
+  const head = renderHeadshot(ctx, 'center')
   const panelFile = ctx.brand.decorations?.panelLeft
   const panelUrl = panelFile ? resolveDecorationUrl(ctx.assetBaseUrl, ctx.brand.id, panelFile) : ''
   const panelBg = panelUrl
@@ -52,14 +54,13 @@ export function renderPanelSplit(ctx: CompileContext): string {
       'background-color': '#ffffff',
       padding: '16px',
       'vertical-align': 'middle',
-    })}">${presentationTable('width="100%"')}<tr><td align="center">${logo}</td></tr>${renderPanelWebsiteFooter(ctx)}${cta}</table></td>
+    })}">${presentationTable('width="100%"')}${head ? `<tr><td align="center">${head}</td></tr>` : ''}<tr><td align="center">${logo}</td></tr>${renderPanelWebsiteFooter(ctx)}${cta}</table></td>
   </tr></table>${below}`
 
   return wrapOuterSignature(ctx, inner)
 }
 
 export function renderHeadshotAffiliate(ctx: CompileContext): string {
-  const head = renderHeadshot(ctx)
   const identity = renderIdentityBlock(ctx)
   const cta = renderEnabledBlocks(onlyBlocks(ctx, 'cta'))
   const social = hasBlock(ctx, 'social') ? renderSocialBlock(ctx) : ''
@@ -67,12 +68,7 @@ export function renderHeadshotAffiliate(ctx: CompileContext): string {
   const legal = renderEnabledBlocks(onlyBlocks(ctx, 'legal'))
   const cardPad = inlineStyle({ padding: '12px', 'border-top': '3px solid ' + ctx.palette.accent })
 
-  const profileRow = head
-    ? `${presentationTable('width="100%"')}<tr>
-        <td width="88" valign="top" style="vertical-align:top;">${head}</td>
-        <td valign="top" style="vertical-align:top;padding-left:12px;">${identity}</td>
-      </tr></table>`
-    : identity
+  const profileRow = besideHeadshot(ctx, identity)
 
   const inner = `${presentationTable('width="100%"')}<tr><td style="${cardPad}">
     ${profileRow}
@@ -91,7 +87,7 @@ export function renderLogoPromoStack(ctx: CompileContext): string {
   const rest = renderEnabledBlocks(withoutBlocks(ctx, 'identity'))
   const inner = `${presentationTable('width="100%"')}<tr>
     <td width="120" valign="top" style="${inlineStyle({ 'vertical-align': 'top', padding: '0 12px 0 0' })}">${logo}</td>
-    <td valign="top" style="${inlineStyle({ 'vertical-align': 'top' })}">${identity}</td>
+    <td valign="top" style="${inlineStyle({ 'vertical-align': 'top', 'border-left': `3px solid ${ctx.palette.accent}`, padding: '0 0 0 14px' })}">${besideHeadshot(ctx, identity)}</td>
   </tr>
   <tr><td colspan="2">${rest}</td></tr></table>`
   return wrapOuterSignature(ctx, inner)
@@ -114,26 +110,8 @@ export function renderConferenceHero(ctx: CompileContext): string {
     bannerIsHero ? withoutBlocks(ctx, 'identity', 'banner') : withoutBlocks(ctx, 'identity'),
   )
 
-  const inner = `${hero}${identity}${rest}`
+  const heading = hero ? `${centred(hero)}${gap(10)}${centred(shortBar(ctx.palette.accent, 72, 4, 'center'))}${gap(8)}` : ''
+  const inner = `${heading}${besideHeadshot(ctx, identity)}${rest}`
   return wrapOuterSignature(ctx, inner)
 }
 
-export function renderPartnerShowcase(ctx: CompileContext): string {
-  const sideFile = ctx.brand.decorations?.sideAccent
-  const sideImg = sideFile ? renderDecorationImg(ctx, sideFile, { width: 140, height: 140, alt: '' }) : ''
-  const logo = renderLogo(ctx)
-  const identity = renderIdentityBlock(ctx)
-  const rest = renderEnabledBlocks(withoutBlocks(ctx, 'identity'))
-  const strip = renderPartnerStrip(ctx)
-
-  const center = `${logo}${identity}`
-  const top = sideImg
-    ? `${presentationTable('width="100%"')}<tr>
-        <td width="140" valign="top">${sideImg}</td>
-        <td valign="top" style="${inlineStyle({ padding: '0 0 0 12px' })}">${center}</td>
-      </tr></table>`
-    : `${presentationTable('width="100%"')}<tr><td>${center}</td></tr></table>`
-
-  const inner = `${top}${rest}${strip}`
-  return wrapOuterSignature(ctx, inner)
-}

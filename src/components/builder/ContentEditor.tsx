@@ -1,6 +1,6 @@
 import type { BrandConfig } from '../../types/brand'
 import { CUSTOM_BANNER_ID, NO_BANNER_ID } from '../../config/defaults'
-import { ALT_TEXT_HINT } from '../../config/constants'
+import { ALT_TEXT_HINT, MAX_CTA_BUTTONS } from '../../config/constants'
 import { hiddenIdentityFields } from '../../config/templateCapabilities'
 import { isBlockEnabled, withBlockEnabled } from '../../lib/blocks'
 import type { SignatureFormState } from '../../types/signature'
@@ -90,22 +90,58 @@ export function ContentEditor({ brand, state, onChange }: ContentEditorProps) {
         </div>
         {state.cta.buttons.map((btn, i) => (
           <div key={i} className="mb-3 rounded-lg border border-ctp-surface0 bg-ctp-mantle p-3">
-            <label className="mb-2 flex items-center gap-2 text-sm text-ctp-text">
-              <input
-                type="checkbox"
-                checked={btn.enabled}
-                onChange={(e) => {
-                  const buttons = [...state.cta.buttons]
-                  buttons[i] = { ...btn, enabled: e.target.checked }
-                  patchCta(buttons)
-                }}
-              />
-              Enable button {i + 1}
-            </label>
+            <div className="mb-2 flex items-center justify-between gap-2">
+              <label className="flex items-center gap-2 text-sm text-ctp-text">
+                <input
+                  type="checkbox"
+                  checked={btn.enabled}
+                  onChange={(e) => {
+                    const buttons = [...state.cta.buttons]
+                    buttons[i] = { ...btn, enabled: e.target.checked }
+                    patchCta(buttons)
+                  }}
+                />
+                Enable button {i + 1}
+              </label>
+              {/* the first two belong to the templates; they can be switched off but not removed */}
+              {i >= 2 && (
+                <button
+                  type="button"
+                  className="text-xs text-ctp-red"
+                  aria-label={`Remove button ${i + 1}`}
+                  onClick={() => patchCta(state.cta.buttons.filter((_, other) => other !== i))}
+                >
+                  Remove
+                </button>
+              )}
+            </div>
             <Field label="Label" value={btn.label} onChange={(v) => { const buttons = [...state.cta.buttons]; buttons[i] = { ...btn, label: v }; patchCta(buttons) }} />
             <Field label="URL" value={btn.url} onChange={(v) => { const buttons = [...state.cta.buttons]; buttons[i] = { ...btn, url: v }; patchCta(buttons) }} />
           </div>
         ))}
+        <button
+          type="button"
+          disabled={state.cta.buttons.length >= MAX_CTA_BUTTONS}
+          className="w-full rounded-lg border border-dashed border-ctp-surface1 px-3 py-2 text-sm font-medium text-ctp-text disabled:opacity-40"
+          onClick={() =>
+            onChange({
+              ...state,
+              blocks: withBlockEnabled(state.blocks, 'cta', true),
+              cta: {
+                ...state.cta,
+                buttons: [
+                  ...state.cta.buttons,
+                  { label: 'New button', url: brand.defaults.website, enabled: true },
+                ],
+              },
+            })
+          }
+        >
+          + Add button
+        </button>
+        <p className="mt-1 text-xs text-ctp-subtext0">
+          Up to {MAX_CTA_BUTTONS} buttons. In a row, they wrap onto a new line when they run out of space.
+        </p>
       </BuilderSection>
 
       <BuilderSection sectionId="banner" title="Campaign banner">

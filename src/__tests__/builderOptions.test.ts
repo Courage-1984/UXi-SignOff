@@ -1,0 +1,137 @@
+import { describe, expect, it } from 'vitest'
+import { compileSignatureHtml } from '../compiler/compileSignature'
+import { brands, getBrandById } from '../config/brands'
+import { CUSTOM_BANNER_ID, MAX_CTA_BUTTONS } from '../config/constants'
+import { CUSTOM_FIELD_GROUPS, createPresetField } from '../config/customFieldPresets'
+import { applyTemplateToState, createDefaultState } from '../config/defaults'
+import { TEMPLATE_LAYOUT_PRESETS } from '../config/templatePresets'
+import { historyReducer, initHistory } from '../lib/history'
+import { getReadinessWarnings } from '../lib/readiness'
+import { sanitizeState } from '../lib/sanitizeState'
+import type { SignatureFormState, TemplateId } from '../types/signature'
+
+const TEMPLATES = Object.keys(TEMPLATE_LAYOUT_PRESETS) as TemplateId[]
+const amc = getBrandById('amc')!
+const compile = (state: SignatureFormState, brand = amc) =>
+  compileSignatureHtml(state, brand, { assetBaseUrl: 'https://assets.test' }).html
+const count = (html: string, needle: string) => html.split(needle).length - 1
+const stateFor = (templateId: TemplateId = 'classic-split') =>
+  applyTemplateToState(createDefaultState(amc), templateId)
+
+describe('headshot', () => {
+  for (const templateId of TEMPLATES) {
+    it(`${templateId} shows it exactly once, at the chosen size and shape`, () => {
+      const state = stateFor(templateId)
+      state.headshot = { enabled: true, url: 'https://img.test/face.png', alt: '', sizePx: 90, shape: 'rounded' }
+      const html = compile(state)
+      expect(count(html, 'img.test/face.png')).toBe(1)
+      expect(html).toMatch(/face\.png" width="90" height="90"[^>]*border-radius:\s*12px/)
+      state.headshot.enabled = false
+      expect(compile(state)).not.toContain('img.test/face.png')
+    })
+  }
+
+  it('square has no rounding, and unknown shapes become circles', () => {
+    const state = stateFor()
+    state.headshot = { enabled: true, url: 'https://img.test/face.png', alt: '', sizePx: 72, shape: 'square' }
+    expect(compile(state).match(/<img[^>]*face\.png[^>]*>/)![0]).not.toContain('border-radius')
+    const bad = { ...state, headshot: { ...state.headshot, shape: '"><x' } }
+    expect(sanitizeState(bad)!.headshot.shape).toBe('circle')
+  })
+
+  it('warns when it is switched on without an image', () => {
+    const state = stateFor()
+    state.headshot = { ...state.headshot, enabled: true, url: '' }
+    expect(getReadinessWarnings(state, compile(state)).join()).toContain('headshot is hidden')
+  })
+})
+
+describe('extra CTA buttons', () => {
+  const withButtons = (n: number) => {
+    const state = stateFor()
+    state.cta.buttons = Array.from({ length: n }, (_, i) => ({
+      enabled: true,
+      label: `Zed button ${i + 1}`,
+      url: `https://zed.test/${i + 1}`,
+    }))
+    return state
+  }
+
+  it('survive reload and template changes, up to the limit', () => {
+    expect(sanitizeState(JSON.parse(JSON.stringify(withButtons(5))))!.cta.buttons).toHaveLength(5)
+    expect(sanitizeState(withButtons(20))!.cta.buttons).toHaveLength(MAX_CTA_BUTTONS)
+    const switched = applyTemplateToState(withButtons(4), 'executive-card')
+    expect(switched.cta.buttons.map((b) => b.label)).toEqual(withButtons(4).cta.buttons.map((b) => b.label))
+  })
+
+  it('all appear, wrapping onto more rows', () => {
+    const html = compile(withButtons(6))
+    for (let n = 1; n <= 6; n++) expect(count(html, `Zed button ${n}<`)).toBe(1)
+    expect(html.split('<tr>').filter((row) => row.includes('Zed button')).length).toBeGreaterThan(1)
+  })
+
+  it('adding and removing quickly stay separate undo steps', () => {
+    let history = initHistory(withButtons(2))
+    history = historyReducer(history, { type: 'set', next: withButtons(3), at: 1000 })
+    history = historyReducer(history, { type: 'set', next: withButtons(2), at: 1100 })
+    expect(history.past).toHaveLength(2)
+  })
+})
+
+describe('link custom fields', () => {
+  const book = CUSTOM_FIELD_GROUPS.flatMap((g) => g.presets).find((p) => p.button === 'Book')!
+
+  it('never link to the link text itself', () => {
+    const state = stateFor()
+    state.customFields = [createPresetField(book)]
+    const html = compile(state)
+    expect(html).toContain('Book a 15-min call')
+    expect(html).not.toContain('https://Book')
+    expect(getReadinessWarnings(state, html).join()).toContain('"Book" field has no link URL')
+  })
+
+  it('link once an address is given, in either box', () => {
+    const state = stateFor()
+    state.customFields = [{ ...createPresetField(book), href: 'cal.test/zed' }]
+    expect(compile(state)).toContain('href="https://cal.test/zed"')
+    state.customFields = [{ ...createPresetField(book), value: 'zed.test/book' }]
+    expect(compile(state)).toContain('href="https://zed.test/book"')
+  })
+
+  it('every preset has its own button name', () => {
+    const names = CUSTOM_FIELD_GROUPS.flatMap((g) => g.presets.map((p) => p.button))
+    expect(new Set(names).size).toBe(names.length)
+  })
+})
+
+describe('brand palette icons', () => {
+  it('use the selected brand and colour', () => {
+    for (const brand of brands) {
+      const state = createDefaultState(brand)
+      for (const key of ['primary', 'accent'] as const) {
+        state.social.iconVariant = `palette-${key}`
+        expect(compile(state, brand)).toContain(`/assets/icons/palette/${brand.id}/${key}/website.png`)
+        expect(sanitizeState(state)!.social.iconVariant).toBe(`palette-${key}`)
+      }
+    }
+  })
+})
+
+describe('banner width', () => {
+  for (const templateId of TEMPLATES) {
+    it(`${templateId} keeps a full-width banner within the signature`, () => {
+      const state = stateFor(templateId)
+      state.blocks = state.blocks.map((b) => ({ ...b, enabled: true }))
+      state.spacing.outerPaddingPx = 24
+      state.banner = {
+        ...state.banner,
+        bannerId: CUSTOM_BANNER_ID,
+        customImageUrl: 'https://img.test/b.png',
+        customWidthPx: 600,
+      }
+      const width = Number(compile(state).match(/b\.png" width="(\d+)"/)![1])
+      const inset = templateId === 'headshot-affiliate' || templateId === 'header-strip' ? 12 : 0
+      expect(width).toBeLessThanOrEqual(600 - 2 * (24 + inset))
+    })
+  }
+})

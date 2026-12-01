@@ -1,4 +1,4 @@
-import { NO_BANNER_ID } from './constants'
+import { NO_BANNER_ID, PLACEHOLDER_HEADSHOT } from './constants'
 import type { BrandConfig } from '../types/brand'
 import type { SignatureFormState, TemplateId } from '../types/signature'
 import {
@@ -83,6 +83,8 @@ export function applyStructuralPreset(
       ...state.headshot,
       enabled: headshotEnabled,
       sizePx: headshotSize,
+      // a layout built around a photo should not open with a hole in it
+      url: state.headshot.url || (headshotEnabled ? PLACEHOLDER_HEADSHOT : ''),
     },
     banner,
     social: {

@@ -7,7 +7,7 @@ import { renderLegalBlock } from './legal'
 import { renderSocialBlock } from './social'
 
 const RENDERERS: Record<BlockId, (ctx: CompileContext) => string> = {
-  identity: renderIdentityBlock,
+  identity: (ctx) => renderIdentityBlock(ctx),
   cta: renderCtaBlock,
   social: renderSocialBlock,
   banner: renderBannerBlock,

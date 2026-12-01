@@ -1,44 +1,8 @@
 import { applyTemplateToState } from '../../config/defaults'
+import { TEMPLATE_GROUPS, type TemplateCard } from '../../config/templateCatalog'
 import type { SignatureFormState, TemplateId } from '../../types/signature'
 import { BuilderSection } from './BuilderSection'
 import { TemplatePreviewFrame } from './TemplatePreviewFrame'
-
-type TemplateCard = { id: TemplateId; label: string; hint: string }
-
-const LAYOUT_TEMPLATES: TemplateCard[] = [
-  { id: 'classic-split', label: 'Classic Split', hint: 'Logo left, details right' },
-  { id: 'compact-stacked', label: 'Compact Stacked', hint: 'Logo top, mobile-friendly' },
-  { id: 'executive-card', label: 'Executive Card', hint: 'CTA row + banner' },
-  { id: 'modern-minimal', label: 'Modern Minimal', hint: 'Typographic, compact' },
-  { id: 'accent-sidebar', label: 'Accent Sidebar', hint: 'Bold left accent strip' },
-  { id: 'header-strip', label: 'Header Strip', hint: 'Brand top band' },
-  { id: 'dual-visual', label: 'Dual Visual', hint: 'Headshot + brand' },
-  {
-    id: 'panel-split',
-    label: 'Panel Split',
-    hint: 'Branded panel + logo column; optional decoration PNGs',
-  },
-  {
-    id: 'headshot-affiliate',
-    label: 'Headshot + Affiliate',
-    hint: 'Photo, contacts, social, promo banner',
-  },
-  {
-    id: 'logo-promo-stack',
-    label: 'Logo + Promo Stack',
-    hint: 'Logo beside identity; event banner below',
-  },
-  {
-    id: 'conference-hero',
-    label: 'Conference Hero',
-    hint: 'Full-width hero image with contacts underneath',
-  },
-  {
-    id: 'partner-showcase',
-    label: 'Partner Showcase',
-    hint: 'Side art, identity, partner strip footer',
-  },
-]
 
 interface TemplatePickerProps {
   state: SignatureFormState
@@ -101,7 +65,11 @@ export function TemplatePicker({ state, onChange }: TemplatePickerProps) {
   const pick = (id: TemplateId) => onChange(applyTemplateToState(state, id))
   return (
     <BuilderSection sectionId="templates" title="Templates" defaultOpen>
-      <TemplateGrid legend="Layout templates" templates={LAYOUT_TEMPLATES} state={state} onPick={pick} />
+      <div className="space-y-3">
+        {TEMPLATE_GROUPS.map((group) => (
+          <TemplateGrid key={group.title} legend={group.title} templates={group.templates} state={state} onPick={pick} />
+        ))}
+      </div>
       <p className="mt-3 text-xs leading-snug text-ctp-subtext0">
         Previews use placeholder copy and your current brand colours and logo. Your saved fields apply when you select a
         layout.

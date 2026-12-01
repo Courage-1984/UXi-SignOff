@@ -55,6 +55,23 @@ export function appendUtm(url: string, campaign: string): string {
   }
 }
 
+export function isWebAddress(value: string): boolean {
+  const trimmed = value.trim()
+  if (/^(mailto|tel):/i.test(trimmed)) return true
+  if (/\s/.test(trimmed)) return false
+  try {
+    return new URL(/^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`).hostname.includes('.')
+  } catch {
+    return false
+  }
+}
+
+/** Where a link-type custom field points, or '' when there is nothing sensible to link to. */
+export function customFieldLink(field: { value: string; href?: string }): string {
+  if (field.href?.trim()) return normalizeHref(field.href)
+  return isWebAddress(field.value) ? normalizeHref(field.value) : ''
+}
+
 export function normalizeHref(url: string): string {
   const trimmed = url.trim()
   if (!trimmed) return ''

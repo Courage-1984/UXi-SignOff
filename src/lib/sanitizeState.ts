@@ -5,7 +5,8 @@
  * colours must be hex.
  */
 import { getBrandById } from '../config/brands'
-import { CUSTOM_BANNER_ID, DEFAULT_TEMPLATE, NO_BANNER_ID } from '../config/constants'
+import { CUSTOM_BANNER_ID, DEFAULT_TEMPLATE, MAX_CTA_BUTTONS, NO_BANNER_ID } from '../config/constants'
+import { MAX_CUSTOM_FIELDS } from '../config/customFieldPresets'
 import { createDefaultState } from '../config/defaults'
 import { normalizeSocialIconVariant } from '../config/socialIconVariants'
 import { isKnownTemplateId } from '../config/templatePresets'
@@ -14,7 +15,6 @@ import type { CustomField, SignatureFormState } from '../types/signature'
 
 const MAX_TEXT = 2000
 const MAX_URL = 200_000 // pasted data: URIs are legitimate image sources
-const MAX_CUSTOM_FIELDS = 40
 
 const PALETTE_KEYS: (keyof BrandPalette)[] = [
   'primary',
@@ -169,11 +169,15 @@ function sanitizeForBrand(input: Dict, brand: BrandConfig): SignatureFormState {
       url: str(headshot.url, base.headshot.url, MAX_URL),
       sizePx: int(headshot.sizePx, base.headshot.sizePx, 32, 200),
       alt: str(headshot.alt, base.headshot.alt),
+      shape: oneOf(headshot.shape, ['circle', 'rounded', 'square'] as const, 'circle'),
     },
     identity: identityOut,
     customFields: sanitizeCustomFields(input.customFields),
     cta: {
-      buttons: base.cta.buttons.map((button, i) => {
+      buttons: Array.from({
+        length: Math.min(MAX_CTA_BUTTONS, Math.max(base.cta.buttons.length, ctaButtons.length)),
+      }).map((_, i) => {
+        const button = base.cta.buttons[i] ?? { label: '', url: '', enabled: true }
         const item = dict(ctaButtons[i])
         return {
           label: str(item.label, button.label),

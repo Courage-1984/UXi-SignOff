@@ -2,6 +2,7 @@ import {
   ICON_DISPLAY_PX,
   SOCIAL_LABELS,
   iconFileName,
+  iconFolder,
   type SocialNetworkId,
 } from '../../config/socialIcons'
 import type { CompileContext } from '../context'
@@ -52,7 +53,7 @@ function alignAttr(align: string): string {
 
 function iconImg(ctx: CompileContext, network: SocialNetworkId, alt: string): string {
   const variant = ctx.state.social.iconVariant
-  const src = resolveIconAssetUrl(ctx.assetBaseUrl, variant, iconFileName(network))
+  const src = resolveIconAssetUrl(ctx.assetBaseUrl, iconFolder(variant, ctx.brand.id), iconFileName(network))
   const px = ICON_DISPLAY_PX
   return `<img src="${escapeHtml(src)}" width="${px}" height="${px}" alt="${escapeHtml(alt)}" style="${inlineStyle({
     display: 'block',

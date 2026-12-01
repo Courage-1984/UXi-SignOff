@@ -1,3 +1,4 @@
+import { usesFlowLayout } from '../../config/templateCapabilities'
 import type { CompileContext } from '../context'
 import { escapeHtml, inlineStyle, presentationTable } from '../utils/html'
 import { normalizeHref } from '../utils/urls'
@@ -22,6 +23,34 @@ function alignAttr(align: string): string {
   return align === 'center' ? 'center' : align === 'right' ? 'right' : 'left'
 }
 
+type Button = CompileContext['state']['cta']['buttons'][number]
+
+/** Space a row of buttons has. Less beside a logo, and least in Panel Split's narrow column. */
+function rowWidthFor(ctx: CompileContext): number {
+  const { templateId, layout } = ctx.state
+  if (templateId === 'panel-split') return 220
+  if (['dual-visual', 'name-badge', 'monogram', 'profile-card'].includes(templateId)) return 360
+  return usesFlowLayout(templateId) && layout.primaryFlow.startsWith('row') ? 380 : 540
+}
+
+/** Email tables do not wrap, so buttons are split into rows using an estimate of their widths. */
+function intoRows(buttons: Button[], maxWidth: number): Button[][] {
+  const rows: Button[][] = []
+  let used = 0
+  for (const button of buttons) {
+    const width = Math.ceil(button.label.length * 7.5) + 32
+    const row = rows[rows.length - 1]
+    if (row && used + 8 + width <= maxWidth) {
+      row.push(button)
+      used += 8 + width
+    } else {
+      rows.push([button])
+      used = width
+    }
+  }
+  return rows
+}
+
 export function renderCtaBlock(ctx: CompileContext): string {
   const buttons = ctx.state.cta.buttons.filter((b) => b.enabled && b.label && b.url)
   if (!buttons.length) return ''
@@ -36,8 +65,13 @@ export function renderCtaBlock(ctx: CompileContext): string {
     </td></tr></table>`
   }
 
-  const cells = buttons.map((b, i) => `${i > 0 ? spacerCell(8) : ''}${renderButton(b.label, b.url, ctx)}`).join('')
-  return `${presentationTable('width="100%"')}<tr><td align="${alignAttr(align)}" style="${inlineStyle({ padding: `${padTop}px 0 0 0` })}">
+  return intoRows(buttons, rowWidthFor(ctx))
+    .map((row, rowIndex) => {
+      const cells = row.map((b, i) => `${i > 0 ? spacerCell(8) : ''}${renderButton(b.label, b.url, ctx)}`).join('')
+      const top = rowIndex === 0 ? padTop : 8
+      return `${presentationTable('width="100%"')}<tr><td align="${alignAttr(align)}" style="${inlineStyle({ padding: `${top}px 0 0 0` })}">
     ${presentationTable('align="' + alignAttr(align) + '"')}<tr>${cells}</tr></table>
   </td></tr></table>`
+    })
+    .join('')
 }

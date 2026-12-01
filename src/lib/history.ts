@@ -57,7 +57,9 @@ export function historyReducer<T>(history: History<T>, action: HistoryAction<T>)
   if (!changes.length) return history
 
   const [only] = changes
-  const key = changes.length === 1 && typeof only!.value !== 'boolean' ? only!.path : null
+  // only typing and slider drags merge: not switches, nor adding or removing a whole item
+  const key =
+    changes.length === 1 && (typeof only!.value === 'string' || typeof only!.value === 'number') ? only!.path : null
   const merge = key !== null && key === history.lastKey && action.at - history.lastAt < COALESCE_MS
 
   return {

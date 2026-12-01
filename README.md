@@ -2,7 +2,7 @@
 
 Zero-backend static web app for building **email-client-safe HTML signatures** across multiple brands.
 
-**v2 highlights:** 12 table layouts (including 5 brand-decoration "inspiration" templates), email-safe flow/spacing controls, Catppuccin Latte/Mocha builder theme (separate from inbox preview), raster social icons under `public/assets/icons/`, custom contact fields, shareable template URLs, saved profiles, undo/redo, an HTML size meter and pre-copy warnings in the preview.
+**v2 highlights:** 23 table layouts in five picker groups, email-safe flow/spacing controls, Catppuccin Latte/Mocha builder theme (separate from inbox preview), raster social icons under `public/assets/icons/`, custom contact fields, shareable template URLs, saved profiles, undo/redo, an HTML size meter and pre-copy warnings in the preview.
 
 **Social icons (root cause fixed):** v1 icons lived under `brands/shared/` as identical gray squares, used `&nbsp;` concatenation, and a single `useIcons` flag. v2 uses `public/assets/icons/{variant}/{network}.png`, table-cell layout, and Icons / Text / Icon+label modes. Built with Vite, React, and TypeScript. Designed for [GitHub Pages](https://pages.github.com/).
 
