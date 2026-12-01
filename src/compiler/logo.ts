@@ -18,7 +18,9 @@ export function renderLogo(ctx: CompileContext): string {
   const logo = ctx.brand.logos.find((l) => l.id === ctx.state.logoId) ?? ctx.brand.logos[0]
   if (!customUrl && !logo) return ''
 
-  const backing = resolveBacking(ctx, ctx.state.logoRender.backingMode)
+  // Email dark mode turns a backing cell black, which would frame an image that has its own background.
+  const builtIn = !customUrl && logo?.hasBackground === true
+  const backing = resolveBacking(ctx, builtIn ? 'none' : ctx.state.logoRender.backingMode)
   let src: string
   let naturalW: number
   let naturalH: number

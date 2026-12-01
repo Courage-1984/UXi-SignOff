@@ -66,9 +66,12 @@ test('logo controls', async ({ page }) => {
   await expect(signature(page).locator('img[src*="vertical-dark"]')).toHaveAttribute('height', '120')
   await changes(page, 'max width', () => logo.getByLabel(/Max width/).fill('60'))
   await changes(page, 'max height', () => logo.getByLabel(/Max height/).fill('50'))
-  await changes(page, 'backing', () => logo.getByLabel('Dark mode backing').selectOption('none'))
+  // this logo has its own background, so there is no backing to choose
+  await expect(logo.getByLabel('Dark mode backing')).toHaveCount(0)
+  await expect(logo.getByText('This logo includes its own background')).toBeVisible()
   await changes(page, 'alt text', () => logo.getByLabel('Logo alt text').fill('Zed logo alt'))
   await changes(page, 'custom URL', () => logo.getByLabel(/Custom logo URL/).fill('/assets/qa/headshot-square.png'))
+  await changes(page, 'backing', () => logo.getByLabel('Dark mode backing').selectOption('white-card'))
   await expect(signature(page).locator('img[alt="Zed logo alt"]')).not.toHaveAttribute('height', /./)
 })
 

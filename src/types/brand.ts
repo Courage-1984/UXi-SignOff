@@ -17,6 +17,8 @@ export interface BrandLogo {
   naturalWidth: number
   naturalHeight: number
   alt: string
+  /** The image includes its own background, so no backing cell goes behind it. */
+  hasBackground?: boolean
 }
 
 export interface BrandBanner {

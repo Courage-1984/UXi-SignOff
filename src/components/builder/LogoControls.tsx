@@ -103,6 +103,9 @@ export function LogoControls({ brand, state, onChange }: Props) {
         <p className="text-xs text-ctp-subtext0">
           A brand logo keeps its shape and fits inside both limits. A custom URL uses the width only.
         </p>
+        {logo?.hasBackground && !state.logoRender.customImageUrl.trim() ? (
+          <p className="text-xs text-ctp-subtext0">This logo includes its own background, so it needs no backing.</p>
+        ) : (
         <label className="block text-xs text-ctp-subtext0">
           Dark mode backing
           <select
@@ -124,6 +127,7 @@ export function LogoControls({ brand, state, onChange }: Props) {
             <option value="rounded-box">Rounded box</option>
           </select>
         </label>
+        )}
         {logo && !state.logoRender.customImageUrl.trim() && (
           <p className="text-xs text-ctp-subtext0">
             Source image: {logo.naturalWidth}×{logo.naturalHeight}px.

@@ -6,6 +6,7 @@ import { brands, getBrandById } from '../config/brands'
 import { CUSTOM_BANNER_ID, MAX_CTA_BUTTONS } from '../config/constants'
 import { CUSTOM_FIELD_GROUPS, createPresetField } from '../config/customFieldPresets'
 import { applyTemplateToState, createDefaultState } from '../config/defaults'
+import { showsLogo } from '../config/templateCapabilities'
 import { TEMPLATE_LAYOUT_PRESETS } from '../config/templatePresets'
 import { historyReducer, initHistory } from '../lib/history'
 import { getReadinessWarnings } from '../lib/readiness'
@@ -171,6 +172,24 @@ describe('AMC logos in dark mode', () => {
   // its white background inside the image file.
   it('every colour logo has its own opaque background', () => {
     for (const logo of amc.logos.filter((l) => !l.id.includes('white'))) expect(logo.file).toMatch(/-card\.png$/)
+  })
+
+  it('no template puts a backing cell behind a logo that has its own background', () => {
+    for (const logo of amc.logos.filter((l) => l.hasBackground)) {
+      for (const templateId of TEMPLATES) {
+        const html = compile(applyTemplateToState({ ...createDefaultState(amc), logoId: logo.id }, templateId))
+        const behind = html.match(new RegExp(`<td[^>]*><img src="[^"]*${logo.file}`))
+        expect(behind !== null, `${templateId} ${logo.id} shows the logo`).toBe(showsLogo(templateId))
+        expect(behind?.[0] ?? '', `${templateId} ${logo.id}`).not.toMatch(/bgcolor|background-color/)
+      }
+    }
+    expect(amc.logos.filter((l) => l.hasBackground)).toHaveLength(3)
+  })
+
+  it('a custom logo can still have a backing', () => {
+    const state = stateFor('midnight-card')
+    state.logoRender.customImageUrl = 'https://img.test/own.png'
+    expect(compile(state)).toMatch(/<td bgcolor="#ffffff"[^>]*><img src="https:\/\/img\.test\/own\.png"/)
   })
 
   it('each logo file matches the size recorded for it', () => {
