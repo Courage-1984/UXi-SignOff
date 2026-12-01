@@ -9,14 +9,19 @@ import {
 } from './templatePresets'
 
 const DEFAULT_LOGO_MAX_HEIGHT = 80
+const MIN_SQUARE_LOGO_PX = 72
 
 /** Size caps for a logo in a layout. Tall and square logos need more height than the usual 80px. */
 export function logoSizeFor(brand: BrandConfig, logoId: string, templateId: TemplateId) {
   const logo = brand.logos.find((l) => l.id === logoId) ?? brand.logos[0]
   const preset = getTemplatePreset(templateId)
+  const maxWidthPx = preset.logoRender?.maxWidthPx ?? logo?.width ?? 140
+  const maxHeightPx = preset.logoRender?.maxHeightPx ?? Math.max(DEFAULT_LOGO_MAX_HEIGHT, logo?.height ?? 0)
+  // compact layouts cap the height, which would leave the lettering in a square logo unreadable
+  const squarish = logo !== undefined && logo.width < logo.height * 1.25
   return {
-    maxWidthPx: preset.logoRender?.maxWidthPx ?? logo?.width ?? 140,
-    maxHeightPx: preset.logoRender?.maxHeightPx ?? Math.max(DEFAULT_LOGO_MAX_HEIGHT, logo?.height ?? 0),
+    maxWidthPx,
+    maxHeightPx: squarish ? Math.max(maxHeightPx, Math.min(MIN_SQUARE_LOGO_PX, maxWidthPx)) : maxHeightPx,
   }
 }
 

@@ -101,7 +101,7 @@ describe('compileSignatureHtml', () => {
       const { state, brand } = sampleState('uxi-creative', 'classic-split')
       state.layout.primaryFlow = flow
       const { html } = compileSignatureHtml(state, brand, { assetBaseUrl: ASSET_BASE })
-      expect(html).toContain('logo-primary.png')
+      expect(html).toContain('logo-uxi.jpg')
       expect(html).toContain('Jane Doe')
     })
   }

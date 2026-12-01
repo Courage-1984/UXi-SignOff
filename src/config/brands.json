@@ -16,23 +16,23 @@
     "logos": [
       {
         "id": "primary",
-        "label": "Primary Logo",
-        "file": "logo-primary.png",
-        "width": 140,
-        "height": 48,
-        "naturalWidth": 280,
-        "naturalHeight": 96,
-        "alt": "UXi Creative"
+        "label": "Full logo",
+        "file": "logo-uxi.jpg",
+        "width": 110,
+        "height": 110,
+        "naturalWidth": 320,
+        "naturalHeight": 320,
+        "alt": "UXi Creative Marketing"
       },
       {
         "id": "alt",
-        "label": "Compact Logo",
-        "file": "logo-alt.png",
-        "width": 120,
-        "height": 40,
-        "naturalWidth": 240,
-        "naturalHeight": 80,
-        "alt": "UXi Creative"
+        "label": "Lettering only (for light backgrounds)",
+        "file": "logo-uxi-mark.png",
+        "width": 96,
+        "height": 91,
+        "naturalWidth": 276,
+        "naturalHeight": 262,
+        "alt": "UXi Creative Marketing"
       }
     ],
     "banners": [

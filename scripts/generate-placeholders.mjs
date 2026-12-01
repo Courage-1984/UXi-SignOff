@@ -63,8 +63,6 @@ const brands = [
   {
     id: 'uxi-creative',
     files: [
-      { name: 'logo-primary.png', w: 280, h: 96, rgb: [47, 184, 136] },
-      { name: 'logo-alt.png', w: 240, h: 80, rgb: [8, 24, 40] },
       { name: 'banner-campaign-a.png', w: 560, h: 100, rgb: [47, 184, 136] },
       { name: 'banner-campaign-b.png', w: 560, h: 100, rgb: [8, 24, 40] },
     ],

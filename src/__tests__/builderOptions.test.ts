@@ -135,3 +135,16 @@ describe('banner width', () => {
     })
   }
 })
+
+describe('UXi logo', () => {
+  const uxi = getBrandById('uxi-creative')!
+  for (const templateId of TEMPLATES) {
+    it(`${templateId} never shrinks the square logo below a readable size`, () => {
+      const html = compile(applyTemplateToState(createDefaultState(uxi), templateId), uxi)
+      const size = html.match(/logo-uxi\.jpg" width="(\d+)" height="(\d+)"/)
+      if (!size) return // layouts without a logo
+      expect(Number(size[1])).toBeGreaterThanOrEqual(72)
+      expect(size[1]).toBe(size[2])
+    })
+  }
+})
