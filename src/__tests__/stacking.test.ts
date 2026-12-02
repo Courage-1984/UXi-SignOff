@@ -3,9 +3,10 @@ import { compileSignatureHtml } from '../compiler/compileSignature'
 import { getBrandById } from '../config/brands'
 import { STACKED_COLUMN_PX } from '../config/constants'
 import { applyTemplateToState, createDefaultState } from '../config/defaults'
-import { isStacking } from '../config/templateCapabilities'
+import { canStack, isStacking } from '../config/templateCapabilities'
+import { TEMPLATE_LAYOUT_PRESETS } from '../config/templatePresets'
 import { sanitizeState } from '../lib/sanitizeState'
-import type { PrimaryFlow, SignatureFormState } from '../types/signature'
+import type { PrimaryFlow, SignatureFormState, TemplateId } from '../types/signature'
 
 const amc = getBrandById('amc')!
 const compile = (state: SignatureFormState) =>
@@ -46,10 +47,53 @@ describe('stacking columns trial', () => {
     expect(html.indexOf('amc-awards')).toBeGreaterThan(html.indexOf(state.identity.fullName))
   })
 
-  it('only applies to Classic Split with the logo on the left', () => {
+  it('on Classic Split needs the logo on the left', () => {
     expect(isStacking(stacked())).toBe(true)
     for (const flow of ['row-reverse', 'column', 'column-reverse'] as const) expect(isStacking(stacked(flow))).toBe(false)
     expect(isStacking({ ...stacked(), templateId: 'compact-stacked' })).toBe(false)
+  })
+
+  it('is offered on three layouts only', () => {
+    const offered = (Object.keys(TEMPLATE_LAYOUT_PRESETS) as TemplateId[]).filter((id) => {
+      const state = applyTemplateToState(createDefaultState(amc), id)
+      return canStack(state)
+    })
+    expect(offered.sort()).toEqual(['classic-split', 'headshot-affiliate', 'logo-promo-stack'])
+  })
+
+  for (const templateId of ['logo-promo-stack', 'headshot-affiliate'] as const) {
+    describe(templateId, () => {
+      const pick = () => applyTemplateToState(createDefaultState(amc), templateId)
+      const on = () => {
+        const state = pick()
+        state.layout = { ...state.layout, stackOnNarrow: true }
+        return state
+      }
+
+      it('is off until chosen', () => {
+        expect(isStacking(pick())).toBe(false)
+        expect(compile(pick())).not.toContain(`width="${STACKED_COLUMN_PX}"`)
+      })
+
+      const columnWidth = templateId === 'headshot-affiliate' ? STACKED_COLUMN_PX - 30 : STACKED_COLUMN_PX
+
+      it('wraps its columns and lets the campaign banner shrink', () => {
+        const state = on()
+        const html = compile(state)
+        expect(html).toContain(`align="left" width="${columnWidth}"`)
+        expect(html).not.toMatch(/display:\s*flex|<style|@media/)
+        expect(html.match(/<img[^>]*amc-awards[^>]*>/)![0]).toMatch(/width: 100%; height: auto/)
+        expect(html.split(state.identity.fullName).length).toBe(compile(pick()).split(state.identity.fullName).length)
+      })
+    })
+  }
+
+  it('keeps the full width in Headshot + Affiliate when there is no photo', () => {
+    const state = applyTemplateToState(createDefaultState(amc), 'headshot-affiliate')
+    state.layout = { ...state.layout, stackOnNarrow: true }
+    state.headshot = { ...state.headshot, enabled: false }
+    expect(compile(state)).not.toContain(`width="${STACKED_COLUMN_PX}"`)
+    expect(compile(state).match(/<img[^>]*amc-awards[^>]*>/)![0]).toContain('width: 100%')
   })
 
   it('survives saving and sharing, and is dropped when a template is picked again', () => {

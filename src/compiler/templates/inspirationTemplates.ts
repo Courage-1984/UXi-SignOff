@@ -1,3 +1,5 @@
+import { STACKED_COLUMN_PX } from '../../config/constants'
+import { isStacking } from '../../config/templateCapabilities'
 import { hasBlock, onlyBlocks, renderEnabledBlocks, withoutBlocks } from '../blocks'
 import { renderBannerBlock } from '../blocks/banner'
 import { renderIdentityBlock } from '../blocks/identity'
@@ -6,7 +8,7 @@ import type { CompileContext } from '../context'
 import { renderDecorationImg } from '../decorations'
 import { besideHeadshot, renderHeadshot } from '../headshot'
 import { renderLogo } from '../logo'
-import { wrapOuterSignature } from '../layout/flowTable'
+import { renderStackingColumns, wrapOuterSignature } from '../layout/flowTable'
 import { centred, gap, shortBar } from './parts'
 import { escapeHtml, inlineStyle, presentationTable } from '../utils/html'
 import { normalizeDisplayUrl, normalizeHref, resolveDecorationUrl } from '../utils/urls'
@@ -68,7 +70,12 @@ export function renderHeadshotAffiliate(ctx: CompileContext): string {
   const legal = renderEnabledBlocks(onlyBlocks(ctx, 'legal'))
   const cardPad = inlineStyle({ padding: '12px', 'border-top': '3px solid ' + ctx.palette.accent })
 
-  const profileRow = besideHeadshot(ctx, identity)
+  // without a photo there is only one column, which should keep the full width
+  const head = renderHeadshot(ctx)
+  const profileRow =
+    isStacking(ctx.state) && head
+      ? renderStackingColumns(ctx, head, identity, { sideGap: 4, bodyGap: 0, bodyWidth: STACKED_COLUMN_PX - 30 })
+      : besideHeadshot(ctx, identity)
 
   const inner = `${presentationTable('width="100%"')}<tr><td style="${cardPad}">
     ${profileRow}
@@ -85,6 +92,15 @@ export function renderLogoPromoStack(ctx: CompileContext): string {
   const logo = renderLogo(ctx)
   const identity = renderIdentityBlock(ctx)
   const rest = renderEnabledBlocks(withoutBlocks(ctx, 'identity'))
+  if (isStacking(ctx.state)) {
+    // a photo beside the details would be too wide for a phone, so it joins the logo's column
+    const columns = renderStackingColumns(ctx, `${renderHeadshot(ctx)}${logo}`, identity, {
+      rule: `3px solid ${ctx.palette.accent}`,
+      sideGap: 12,
+      bodyGap: 14,
+    })
+    return wrapOuterSignature(ctx, `${columns}${rest}`)
+  }
   const inner = `${presentationTable('width="100%"')}<tr>
     <td width="120" valign="top" style="${inlineStyle({ 'vertical-align': 'top', padding: '0 12px 0 0' })}">${logo}</td>
     <td valign="top" style="${inlineStyle({ 'vertical-align': 'top', 'border-left': `3px solid ${ctx.palette.accent}`, padding: '0 0 0 14px' })}">${besideHeadshot(ctx, identity)}</td>

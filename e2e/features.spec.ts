@@ -592,3 +592,26 @@ test('stack on narrow screens: side by side on desktop, stacked in the mobile pr
   await pickTemplate(page, 'classic-split')
   await expect(toggle).not.toBeChecked()
 })
+
+for (const id of ['logo-promo-stack', 'headshot-affiliate']) {
+  test(`stack on narrow screens in ${id}: the mobile preview stacks and nothing is cut off`, async ({ page }) => {
+    await page.getByLabel('Active brand').selectOption('amc')
+    await pickTemplate(page, id)
+    const toggle = page.getByLabel('Stack on narrow screens (trial)')
+    await expect(toggle).not.toBeChecked()
+    await changes(page, 'turning stacking on', () => toggle.check())
+
+    // the second column is the one given a fixed width
+    const columnsLevel = () =>
+      signature(page).evaluate((node) => {
+        const second = node.querySelector('table[align="left"][style*="max-width:100%"]')!
+        return Math.abs(second.getBoundingClientRect().top - second.previousElementSibling!.getBoundingClientRect().top) < 2
+      })
+    await page.getByRole('button', { name: 'Desktop', exact: true }).click()
+    await expect.poll(columnsLevel).toBe(true)
+    await page.getByRole('button', { name: 'Mobile', exact: true }).click()
+    await expect.poll(columnsLevel).toBe(false)
+    await expect.poll(() => signature(page).evaluate((node) => node.scrollWidth - node.clientWidth)).toBe(0)
+    await expect(signature(page).locator('img[src*="amc-awards"]')).toBeVisible()
+  })
+}

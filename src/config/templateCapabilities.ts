@@ -6,14 +6,14 @@ const FLOW_LAYOUTS: TemplateId[] = ['classic-split', 'compact-stacked', 'modern-
 export const usesFlowLayout = (templateId: TemplateId) => FLOW_LAYOUTS.includes(templateId)
 
 /** Layouts on trial with columns that stack on narrow screens. */
-const STACKABLE_LAYOUTS: TemplateId[] = ['classic-split']
+const STACKABLE_LAYOUTS: TemplateId[] = ['classic-split', 'logo-promo-stack', 'headshot-affiliate']
 
 const supportsStacking = (templateId: TemplateId) => STACKABLE_LAYOUTS.includes(templateId)
 
-/** Stacking is offered with the logo on the left. Column flows are stacked already, and with the logo
- *  on the right the divider would be left stranded down the far side once stacked. */
+/** Where the person chooses the flow, stacking needs the logo on the left: column flows are stacked
+ *  already, and with the logo on the right the divider would be left stranded once stacked. */
 export const canStack = ({ templateId, layout }: SignatureFormState) =>
-  supportsStacking(templateId) && layout.primaryFlow === 'row'
+  supportsStacking(templateId) && (!usesFlowLayout(templateId) || layout.primaryFlow === 'row')
 
 /** Whether this signature is built with stacking columns. */
 export const isStacking = (state: SignatureFormState) => canStack(state) && state.layout.stackOnNarrow === true

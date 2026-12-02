@@ -30,8 +30,10 @@ type Button = CompileContext['state']['cta']['buttons'][number]
 function rowWidthFor(ctx: CompileContext): number {
   const { templateId, layout } = ctx.state
   if (templateId === 'panel-split') return 220
-  // what is left of the narrow column after the divider and its gap
-  if (isStacking(ctx.state)) return STACKED_COLUMN_PX - ctx.state.spacing.columnGapPx - 4
+  if (isStacking(ctx.state))
+    // inside Classic Split's narrow column, less the divider and its gap; elsewhere the buttons are
+    // full width, and have to fit a phone along with the layout's own padding
+    return STACKED_COLUMN_PX - (usesFlowLayout(templateId) ? ctx.state.spacing.columnGapPx + 4 : 24)
   if (['dual-visual', 'name-badge', 'monogram', 'profile-card'].includes(templateId)) return 360
   return usesFlowLayout(templateId) && layout.primaryFlow.startsWith('row') ? 380 : 540
 }

@@ -65,8 +65,8 @@ export function LayoutSpacingPanel({ state, onChange }: Props) {
               Stack on narrow screens (trial)
             </label>
             <p id="stacking-hint" className="mt-1 text-xs text-ctp-subtext0">
-              Logo and details sit side by side when there is room, and stack when there is not. Choose the Mobile
-              preview to see it. Not yet tested in email apps, so send yourself a test before relying on it.
+              Side-by-side parts stack when there is no room, and a campaign banner shrinks to fit. Choose the Mobile
+              preview to see it. Still on trial, so send yourself a test before relying on it.
             </p>
           </div>
         )}

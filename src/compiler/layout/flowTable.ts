@@ -33,18 +33,22 @@ function composeRow(ctx: CompileContext, primary: string, secondary: string): st
   </tr></table>`
 }
 
+interface ColumnLook {
+  /** CSS border on the second column's left edge */
+  rule?: string
+  sideGap: number
+  bodyGap: number
+  /** narrower than usual for layouts with padding of their own */
+  bodyWidth?: number
+}
+
 /**
  * Columns that sit side by side when there is room and stack when there is not. Left-aligned tables
  * wrap like floated images, which needs neither flexbox nor a style block (pasted signatures tend to
  * lose those). The vertical divider is the edge of a column, so it still reads well once stacked.
  */
-export function renderStackingLayout(ctx: CompileContext, logoSlot: string, bodySlot: string): string {
-  const { spacing } = ctx.state
-  const { divider, columnGapPx: gap } = spacing
-  const rule =
-    divider.visible && divider.thicknessPx > 0
-      ? `${divider.thicknessPx}px ${divider.style} ${ctx.palette.divider}`
-      : undefined
+export function renderStackingColumns(ctx: CompileContext, side: string, body: string, look: ColumnLook): string {
+  const { rule, sideGap, bodyGap, bodyWidth = STACKED_COLUMN_PX } = look
 
   const column = (content: string, css: Record<string, string | undefined>, width?: number) =>
     content
@@ -53,15 +57,25 @@ export function renderStackingLayout(ctx: CompileContext, logoSlot: string, body
         }><tr><td valign="top" style="${inlineStyle({ 'vertical-align': 'top', ...css })}">${content}</td></tr></table>`
       : ''
 
-  // The logo column carries the space below it, which only shows once the details have moved under it.
-  const logo = column(logoSlot, { padding: `0 ${gap}px ${spacing.blockGapPx}px 0` })
-  const details = column(
-    bodySlot,
-    { 'border-left': rule, padding: rule ? `0 0 0 ${gap}px` : '0' },
-    STACKED_COLUMN_PX,
+  // The first column carries the space below it, which only shows once the second has moved under it.
+  const first = column(side, { padding: `0 ${sideGap}px ${ctx.state.spacing.blockGapPx}px 0` })
+  const second = column(
+    body,
+    { 'border-left': rule, padding: bodyGap ? `0 0 0 ${bodyGap}px` : '0' },
+    bodyWidth,
   )
 
-  return `${presentationTable('width="100%"')}<tr><td>${logo}${details}</td></tr></table>`
+  return `${presentationTable('width="100%"')}<tr><td>${first}${second}</td></tr></table>`
+}
+
+/** The columns of a flow layout, following the person's gap and divider settings. */
+export function renderStackingLayout(ctx: CompileContext, logoSlot: string, bodySlot: string): string {
+  const { divider, columnGapPx: gap } = ctx.state.spacing
+  const rule =
+    divider.visible && divider.thicknessPx > 0
+      ? `${divider.thicknessPx}px ${divider.style} ${ctx.palette.divider}`
+      : undefined
+  return renderStackingColumns(ctx, logoSlot, bodySlot, { rule, sideGap: gap, bodyGap: rule ? gap : 0 })
 }
 
 export function wrapOuterSignature(ctx: CompileContext, inner: string): string {
