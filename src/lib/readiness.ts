@@ -1,8 +1,10 @@
 /** Non-blocking checks for things people tend to miss before copying a signature. */
 import { customFieldLink, isWebAddress } from '../compiler/utils/urls'
+import { getBrandById } from '../config/brands'
 import { PLACEHOLDER_HEADSHOT } from '../config/constants'
 import { SOCIAL_LABELS } from '../config/socialIcons'
 import type { SignatureFormState } from '../types/signature'
+import { formatEndDate, isBannerEnded } from './bannerDates'
 import { isBlockEnabled } from './blocks'
 
 const PLACEHOLDERS = ['Your name', 'Job title', '+1 555 0100', 'email@example.com', '123 Example Street', 'A short tagline.']
@@ -17,7 +19,7 @@ function visibleText(html: string): string {
     .replace(/&amp;/g, '&')
 }
 
-export function getReadinessWarnings(state: SignatureFormState, html: string): string[] {
+export function getReadinessWarnings(state: SignatureFormState, html: string, today = new Date()): string[] {
   const warnings: string[] = []
 
   const text = visibleText(html)
@@ -36,6 +38,12 @@ export function getReadinessWarnings(state: SignatureFormState, html: string): s
     if (field.visible && field.type === 'url' && field.value.trim() && !customFieldLink(field))
       warnings.push(`The "${field.label || 'custom'}" field has no link URL yet, so it shows as plain text.`)
   }
+
+  const banner = getBrandById(state.brandId)?.banners.find((b) => b.id === state.banner.bannerId)
+  if (banner && isBlockEnabled(state.blocks, 'banner') && isBannerEnded(banner, today))
+    warnings.push(
+      `The "${banner.label}" banner ended on ${formatEndDate(banner.endsOn!)}. Choose another or turn the banner off.`,
+    )
 
   if (state.headshot.enabled && !state.headshot.url.trim())
     warnings.push('The headshot is hidden until it has an image URL.')

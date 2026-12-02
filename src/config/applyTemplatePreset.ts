@@ -1,4 +1,5 @@
 import { NO_BANNER_ID, PLACEHOLDER_HEADSHOT } from './constants'
+import { isBannerEnded } from '../lib/bannerDates'
 import type { BrandConfig } from '../types/brand'
 import type { SignatureFormState, TemplateId } from '../types/signature'
 import {
@@ -29,14 +30,16 @@ export function applyStructuralPreset(
   state: SignatureFormState,
   brand: BrandConfig,
   templateId: TemplateId,
+  today = new Date(),
 ): SignatureFormState {
   const preset = getTemplatePreset(templateId)
   const blocks = blocksFromPreset(preset)
   const bannerBlockOn = preset.blocks.banner
 
   let banner = { ...state.banner }
-  if (preset.banner === 'first' && bannerBlockOn && brand.banners[0]) {
-    const first = brand.banners[0]!
+  // a campaign that has ended is never put on a signature for the person
+  const first = brand.banners.find((b) => !isBannerEnded(b, today))
+  if (preset.banner === 'first' && bannerBlockOn && first) {
     banner = {
       ...banner,
       bannerId: first.id,
@@ -44,7 +47,7 @@ export function applyStructuralPreset(
       appendUtm: true,
       utmCampaign: brand.id,
     }
-  } else if (!bannerBlockOn || preset.banner === 'off') {
+  } else if (!bannerBlockOn || preset.banner === 'off' || preset.banner === 'first') {
     banner = {
       ...banner,
       bannerId: NO_BANNER_ID,

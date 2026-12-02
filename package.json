@@ -13,6 +13,10 @@
     "test:watch": "vitest",
     "generate:assets": "node scripts/generate-placeholders.mjs",
     "generate:icons": "node scripts/generate-social-icons.mjs",
+    "sync:assets": "node scripts/sync-brand-assets.mjs",
+    "predev": "npm run sync:assets --silent",
+    "prebuild": "npm run sync:assets --silent",
+    "pretest": "npm run sync:assets --silent",
     "generate:thumbs": "node scripts/generate-template-thumbs.mjs",
     "generate:qa": "node scripts/generate-qa-assets.mjs"
   },

@@ -21,6 +21,23 @@ export interface BrandLogo {
   hasBackground?: boolean
 }
 
+export interface BrandPhoto {
+  id: string
+  label: string
+  file: string
+  alt: string
+}
+
+/** Details a file name cannot carry, for a file found in the brand's folder. */
+export interface AssetOverride {
+  ignore?: boolean
+  label?: string
+  alt?: string
+  defaultUrl?: string
+  endsOn?: string
+  hasBackground?: boolean
+}
+
 export interface BrandBanner {
   id: string
   label: string
@@ -29,6 +46,8 @@ export interface BrandBanner {
   height?: number
   defaultUrl: string
   alt: string
+  /** Last day of the campaign, YYYY-MM-DD. After it, templates no longer pick the banner. */
+  endsOn?: string
 }
 
 export interface BrandDefaults {
@@ -77,4 +96,8 @@ export interface BrandConfig {
   legalDisclaimer: BrandLegalDisclaimer
   logoBacking?: BrandLogoBacking
   decorations?: BrandDecorations
+  /** Photos found in the brand's people folder, offered for the headshot. */
+  photos?: BrandPhoto[]
+  /** Settings for files found in the folders, keyed by path inside the brand folder. */
+  assetOverrides?: Record<string, AssetOverride>
 }

@@ -599,6 +599,7 @@ for (const id of ['logo-promo-stack', 'headshot-affiliate']) {
     await pickTemplate(page, id)
     const toggle = page.getByLabel('Stack on narrow screens (trial)')
     await expect(toggle).not.toBeChecked()
+    await section(page, 'Campaign banner').locator('select').first().selectOption('awards-2026')
     await changes(page, 'turning stacking on', () => toggle.check())
 
     // the second column is the one given a fixed width
@@ -615,3 +616,22 @@ for (const id of ['logo-promo-stack', 'headshot-affiliate']) {
     await expect(signature(page).locator('img[src*="amc-awards"]')).toBeVisible()
   })
 }
+
+test('the File button downloads the signature shown in the preview', async ({ page }) => {
+  await section(page, 'Identity & contact').getByLabel('Full name', { exact: true }).fill('Zoë Tester')
+  const shown = await signature(page).innerText()
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    headerButton(page, /Download the signature/).click(),
+  ])
+  expect(download.suggestedFilename()).toBe('signature-uxi-creative-zoe-tester.htm')
+  const file = await (await import('node:fs/promises')).readFile(await download.path(), 'utf8')
+  expect(file).toContain('<meta charset="utf-8">')
+  expect(file).toContain('Zoë Tester')
+
+  const opened = await page.context().newPage()
+  await opened.setContent(file)
+  const words = (text: string) => text.split(/\s+/).filter(Boolean)
+  expect(words(await opened.locator('body').innerText())).toEqual(words(shown))
+  await opened.close()
+})

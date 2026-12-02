@@ -66,6 +66,7 @@ describe('stacking columns trial', () => {
       const pick = () => applyTemplateToState(createDefaultState(amc), templateId)
       const on = () => {
         const state = pick()
+        state.banner = { ...state.banner, bannerId: 'awards-2026' }
         state.layout = { ...state.layout, stackOnNarrow: true }
         return state
       }
@@ -92,6 +93,7 @@ describe('stacking columns trial', () => {
     const state = applyTemplateToState(createDefaultState(amc), 'headshot-affiliate')
     state.layout = { ...state.layout, stackOnNarrow: true }
     state.headshot = { ...state.headshot, enabled: false }
+    state.banner = { ...state.banner, bannerId: 'awards-2026' }
     expect(compile(state)).not.toContain(`width="${STACKED_COLUMN_PX}"`)
     expect(compile(state).match(/<img[^>]*amc-awards[^>]*>/)![0]).toContain('width: 100%')
   })

@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { compileSignatureHtml } from '../compiler/compileSignature'
 import { brands, getBrandById } from '../config/brands'
 import { CUSTOM_BANNER_ID, MAX_CTA_BUTTONS } from '../config/constants'
@@ -153,6 +153,13 @@ describe('UXi logo', () => {
 })
 
 describe('AMC awards banner', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 8, 1) })
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
   for (const templateId of TEMPLATES) {
     const wanted = TEMPLATE_LAYOUT_PRESETS[templateId].banner === 'first'
     it(`${templateId} ${wanted ? 'selects it' : 'leaves banners off'}`, () => {

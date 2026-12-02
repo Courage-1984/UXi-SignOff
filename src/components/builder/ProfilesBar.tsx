@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { downloadTextFile } from '../../lib/download'
 import { deleteProfile, exportProfilesJson, importProfilesFromJson, listProfiles, saveProfile } from '../../lib/profiles'
 import type { SignatureFormState } from '../../types/signature'
 import { BuilderSection } from './BuilderSection'
@@ -29,12 +30,7 @@ export function ProfilesBar({ state, onLoad, showToast }: Props) {
   }
 
   const exportFile = () => {
-    const url = URL.createObjectURL(new Blob([exportProfilesJson()], { type: 'application/json' }))
-    const anchor = document.createElement('a')
-    anchor.href = url
-    anchor.download = 'uxi-signoff-profiles.json'
-    anchor.click()
-    URL.revokeObjectURL(url)
+    downloadTextFile('uxi-signoff-profiles.json', exportProfilesJson(), 'application/json')
     showToast('Profiles JSON downloaded')
   }
 

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import type { TemplateId } from '../../types/signature'
 import { brands } from '../../config/brands'
 import { createDefaultState } from '../../config/defaults'
@@ -40,10 +40,12 @@ describe('templatePreview', () => {
   })
 
   it('shows the brand’s own banner in campaign thumbnails', () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 8, 1) })
     const state = createDefaultState(brands.find((b) => b.id === 'amc')!, 'classic-split')
     const ctx = { brandId: state.brandId, logoId: state.logoId, paletteOverride: state.paletteOverride }
     const html = getTemplatePreviewHtml('conference-hero', ctx)
     expect(html).toContain('amc-awards-2026-signature.jpg')
+    vi.useRealTimers()
   })
 
   it('reflects palette override in compiled html', () => {

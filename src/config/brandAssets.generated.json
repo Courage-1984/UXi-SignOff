@@ -1,0 +1,24 @@
+{
+  "amc": {
+    "logos": [],
+    "banners": [
+      {
+        "id": "2027-amc-awards",
+        "label": "2027 AMC Awards",
+        "file": "banners/AMC Awards campaign banner 1120 x 200.png",
+        "width": 560,
+        "height": 100,
+        "defaultUrl": "https://www.africanmarketingconfederation.org",
+        "alt": "2027 AMC Awards. Nominate now."
+      }
+    ],
+    "photos": [
+      {
+        "id": "image",
+        "label": "Image",
+        "file": "people/image.png",
+        "alt": ""
+      }
+    ]
+  }
+}

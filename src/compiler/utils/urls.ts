@@ -1,10 +1,13 @@
+/** A file path as it goes in an address: spaces and other unusual characters made safe. */
+export const encodePath = (path: string) => path.split('/').map(encodeURIComponent).join('/')
+
 export function resolveAssetUrl(
   assetBaseUrl: string,
   brandId: string,
   file: string,
 ): string {
   const base = assetBaseUrl.replace(/\/$/, '')
-  return `${base}/assets/brands/${brandId}/${file}`
+  return `${base}/assets/brands/${brandId}/${encodePath(file)}`
 }
 
 export function resolveDecorationUrl(assetBaseUrl: string, brandId: string, file: string): string {

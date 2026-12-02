@@ -1,3 +1,4 @@
+import { encodePath } from '../../compiler/utils/urls'
 import { ALT_TEXT_HINT, PLACEHOLDER_HEADSHOT } from '../../config/constants'
 import type { BrandConfig } from '../../types/brand'
 import type { HeadshotFields, HeadshotShape, SignatureFormState } from '../../types/signature'
@@ -13,7 +14,8 @@ interface Props {
 export function HeadshotControls({ brand, state, onChange }: Props) {
   const { headshot } = state
   const set = (partial: Partial<HeadshotFields>) => onChange({ ...state, headshot: { ...headshot, ...partial } })
-  const brandPhoto = brand.defaults.headshot?.url
+  const photos = brand.photos ?? []
+  const photoPath = (file: string) => `/assets/brands/${brand.id}/${encodePath(file)}`
 
   return (
     <fieldset className="space-y-2 border-t border-ctp-surface0 pt-2">
@@ -39,10 +41,25 @@ export function HeadshotControls({ brand, state, onChange }: Props) {
       <p className="text-xs text-ctp-subtext0">
         Use a square photo at a public https:// address (or a path under /assets/…). About 320×320px keeps it sharp.
       </p>
-      {brandPhoto && headshot.url !== brandPhoto && (
-        <button type="button" className="text-xs text-ctp-accent" onClick={() => set({ url: brandPhoto, enabled: true })}>
-          Use the {brand.name} sample photo
-        </button>
+      {photos.length > 0 && (
+        <label className="block text-xs text-ctp-subtext0">
+          {brand.name} photos
+          <select
+            className={inputClass}
+            value={photos.find((p) => photoPath(p.file) === headshot.url)?.file ?? ''}
+            onChange={(e) => {
+              const photo = photos.find((p) => p.file === e.target.value)
+              if (photo) set({ url: photoPath(photo.file), enabled: true, alt: headshot.alt || photo.alt })
+            }}
+          >
+            <option value="">Choose a photo…</option>
+            {photos.map((p) => (
+              <option key={p.id} value={p.file}>
+                {p.label}
+              </option>
+            ))}
+          </select>
+        </label>
       )}
       <label className="block text-xs text-ctp-subtext0">
         Headshot alt text

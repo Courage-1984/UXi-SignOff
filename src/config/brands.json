@@ -200,6 +200,7 @@
         "id": "awards-2026",
         "label": "2026 AMC Awards",
         "file": "banners/amc-awards-2026-signature.jpg",
+        "endsOn": "2026-09-25",
         "width": 560,
         "height": 99,
         "defaultUrl": "https://www.africanmarketingconfederation.org",
@@ -214,8 +215,17 @@
         "linkedin": "https://www.linkedin.com/company/african-marketing-confederation/",
         "facebook": "https://www.facebook.com/The-African-Marketing-Confederation-108980418182403"
       },
-      "ctas": [{ "label": "Visit Website", "url": "https://www.africanmarketingconfederation.org" }],
-      "headshot": { "url": "/assets/brands/amc/people/image.png", "alt": "AMC team member" }
+      "ctas": [{ "label": "Visit Website", "url": "https://www.africanmarketingconfederation.org" }]
+    },
+    "assetOverrides": {
+      "logos/amc-colour-logo-landscape-dark.png": { "ignore": true },
+      "logos/amc-colour-logo-square-dark.png": { "ignore": true },
+      "logos/amc-colour-logo-vertical-dark.png": { "ignore": true },
+      "banners/amc-awards-2026-banners.webp": { "ignore": true },
+      "banners/AMC Awards campaign banner 1120 x 200.png": {
+        "label": "2027 AMC Awards",
+        "alt": "2027 AMC Awards. Nominate now."
+      }
     },
     "legalDisclaimer": {
       "text": "This email and any attachments are confidential and intended solely for the addressee. If you have received this email in error, please notify the sender and delete it from your system.",

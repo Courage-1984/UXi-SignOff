@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from 'react'
-import { BookOpen, Copy, FileCode2, Moon, Redo2, RotateCcw, Share2, Sun, Undo2 } from 'lucide-react'
+import { BookOpen, Copy, Download, FileCode2, Moon, Redo2, RotateCcw, Share2, Sun, Undo2 } from 'lucide-react'
 import { getBrandById } from './config/brands'
 import { compileSignatureHtml, getDefaultAssetBaseUrl } from './compiler/compileSignature'
 import { isStacking } from './config/templateCapabilities'
@@ -7,6 +7,7 @@ import { useBuilderTheme } from './hooks/useBuilderTheme'
 import { useSignatureState, type ShareLinkResult } from './hooks/useSignatureState'
 import { useToast } from './hooks/useToast'
 import { copyRawHtml, copyRichHtml } from './lib/clipboard'
+import { downloadTextFile, signatureDocument, signatureFileName } from './lib/download'
 import { getReadinessWarnings } from './lib/readiness'
 import { encodeShareHash, toShareableSlice } from './lib/shareState'
 import { AdminOverride } from './components/builder/AdminOverride'
@@ -129,6 +130,20 @@ function App() {
           >
             <FileCode2 size={14} />
             <span className="hidden xl:inline">HTML</span>
+          </TooltipButton>
+          <TooltipButton
+            content="Download the signature as an .htm file"
+            onClick={() => {
+              downloadTextFile(
+                signatureFileName(state.brandId, state.identity.fullName),
+                signatureDocument(compiled.html, `${brand.name} email signature`),
+                'text/html;charset=utf-8',
+              )
+              showToast(`Signature file downloaded.${warningNote}`)
+            }}
+          >
+            <Download size={14} />
+            <span className="hidden xl:inline">File</span>
           </TooltipButton>
           <TooltipButton content="Copy shareable link (layout only, no personal data)" onClick={copyShareLink}>
             <Share2 size={14} />
